@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>LQL Armor Monitor V0.2</title><style>
+:root{--bg:#0b1118;--panel:#111b25;--panel2:#15212c;--border:#25323e;--text:#e2e9ef;--muted:#8294a6;--cyan:#5ddbd0;--amber:#f7c574;--red:#fb7a70;font-family:'Segoe UI','Microsoft YaHei',sans-serif;font-size:13px;color:var(--text);background:var(--bg);color-scheme:dark}*{box-sizing:border-box}body{margin:0}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button,select{color:#bccbd7;background:#192631;border:1px solid #31404e;border-radius:5px;padding:7px 10px;cursor:pointer}button:hover,select:hover{border-color:#679aab;color:#fff;background:#213440}button:disabled{opacity:.35;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}button.primary{background:#56d9cb;border-color:#56d9cb;color:#072a2d;font-weight:650}button.primary:hover{background:#85eddf}button.danger{background:#743c39;color:#ffd0ca}input[type=number]{background:#101b24;color:var(--text);border:1px solid #334452;border-radius:4px;padding:7px;width:100%}input[type=range]{width:100%;accent-color:var(--cyan);height:4px;cursor:pointer}input[type=checkbox]{accent-color:var(--cyan)}.rail{position:fixed;inset:0 auto 0 0;width:206px;background:#0e1720;border-right:1px solid #24313c;padding:29px 16px;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:12px;font-size:25px;letter-spacing:3px;font-weight:750;margin:2px 9px 48px}.brand-icon{width:37px;height:40px;background:var(--cyan);color:#10242b;display:grid;place-items:center;clip-path:polygon(0 0,100% 0,100% 75%,72% 100%,0 100%);font-size:26px}.brand-small{display:block;font-size:8px;letter-spacing:1.1px;color:#7f9daa;margin-top:3px}.rail-label{font-size:9px;color:#627c8e;letter-spacing:1.3px;margin:0 12px 13px}.nav{display:flex;align-items:center;gap:13px;width:100%;padding:13px 12px;color:#8e9fae;background:none;border:0;text-align:left;border-radius:5px;margin:3px 0;font-size:13px}.nav span{font-size:18px}.nav i{font-style:normal;font:10px Consolas,monospace;margin-left:auto}.nav.active{background:#153337;color:#75e5da;border:1px solid #235055}.nav:hover{background:#1c2c38}.rail-bottom{margin-top:auto;padding:35px 12px 0;color:#8296a6;font-size:11px;line-height:1.9}.rail-bottom b{font-size:10px;letter-spacing:1px}.hardware-icon{font-size:50px;color:#365362;line-height:1.4}.rail-bottom p{margin:8px 0 14px}.rail-bottom hr{border:0;border-top:1px solid #24333f;margin:25px 0}.workspace{margin-left:206px}header{height:102px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:0 32px;gap:20px}.eyebrow{font:9px Consolas,monospace;letter-spacing:2.4px;color:#7892a4;margin-bottom:8px}h1{font-size:25px;letter-spacing:.3px;font-weight:600;margin:0}h1 span{font-size:11px;font-weight:400;color:#94a8b6;margin-left:9px}.header-right{display:flex;gap:20px;align-items:center}.badge{font:10px Consolas,monospace;letter-spacing:.8px;padding:9px 11px;border:1px solid #5d5131;color:#e7c47f;background:#2a271d;border-radius:4px;white-space:nowrap}.badge.real{color:#72e8d5;border-color:#286f60;background:#123c33}.badge.offline{color:#a5aeb9;border-color:#48515c;background:#20252c}.clock{color:#8ca1b0;font:12px Consolas,monospace}.mode-banner{display:flex;align-items:center;gap:12px;background:#142c2f;border-bottom:1px solid #24454a;padding:10px 32px;font-size:11px;color:#8ab6b6}.mode-banner b{font-weight:500;color:#b2e2dc}.mode-banner button{margin-left:auto;padding:4px 10px;background:transparent;font-size:11px;border-color:#3d6364;color:#acd5d3}.status-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 7px #5ddbd04a}.mode-banner.offline{background:#25232a;color:#b0a1a7}.mode-banner.offline .status-dot{background:#b5a2a2;box-shadow:none}main{padding:23px 32px 0;max-width:1900px;margin:auto}h2{font-size:13px;font-weight:600;margin:0;letter-spacing:.3px}.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.section-heading h2 span{color:#5f7688;font:9px Consolas,monospace;letter-spacing:1.3px;margin-left:12px}.muted{color:#7e92a4;font-size:10px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.metric{background:linear-gradient(120deg,#16222d,#121d27);border:1px solid var(--border);border-radius:7px;padding:17px 20px 14px;position:relative;overflow:hidden}.metric:after{content:'';position:absolute;right:-12px;bottom:-23px;width:85px;height:85px;border:1px solid #26404c;transform:rotate(35deg);opacity:.35}.metric>div{font-size:11px;color:#99aab9}.metric>div span{float:right;color:#617e8c}.metric strong{display:block;font:36px 'Bahnschrift','Consolas',monospace;letter-spacing:-1px;margin:12px 0 7px}.metric small{color:#718a9b;font-size:10px}.cyan{color:var(--cyan)}.amber{color:var(--amber)}.monitor-grid{display:grid;grid-template-columns:minmax(0,1fr) 292px;gap:18px;align-items:start}.visual-column,.right-column{display:flex;flex-direction:column;gap:18px;min-width:0}.panel{background:var(--panel);border:1px solid var(--border);border-radius:7px;overflow:hidden}.panel-head{padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #23313e;min-height:55px}.section-number{font:10px Consolas,monospace;color:#5b7e8d;margin-right:10px}.segmented{background:#0c151e;padding:3px;border:1px solid #263542;border-radius:5px;display:flex}.segmented button{border:0;background:none;font-size:10px;padding:5px 9px;color:#7f96a7}.segmented .active{background:#29434a;color:#b8e7e3}.board-meta{display:flex;justify-content:space-between;padding:16px 20px 0;font:9px Consolas,monospace;color:#738e9e;letter-spacing:1px}.board-meta i{font-style:normal;font-family:inherit;letter-spacing:0;margin-left:7px;color:#536e7e}.board-stage{position:relative;min-height:310px;height:330px;margin:0 15px}#armor-map{width:100%;height:100%;cursor:crosshair;overflow:visible}#armor-map text{font:2.4px Consolas,monospace;fill:#688492}.axes path{stroke:#3b5260;stroke-width:.18;stroke-dasharray:1.5 1.5}.map-corner{position:absolute;left:9px;top:20px;font:8px Consolas,monospace;line-height:1.9;color:#4e6c7e;pointer-events:none;letter-spacing:.8px}.map-corner b{font-weight:400;color:#7d96a6}.map-hint{position:absolute;bottom:12px;right:8px;color:#607e8f;font-size:9px;pointer-events:none}.map-footer{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:#131f29;border-top:1px solid #263441;gap:14px}.coordinates{display:flex;align-items:center;gap:15px}.coordinates>span{font-size:10px;color:#7f96a7;max-width:130px}.coordinates b{font:10px Consolas,monospace;color:#5fd3ca;white-space:nowrap}.coordinates em{font-size:19px;font-style:normal;margin-left:5px;color:#d6e8ed}.coordinates small{font-size:9px;color:#6e899c;margin-left:4px}.heat-scale{display:flex;gap:7px;align-items:center;color:#78909f;font-size:8px}.heat-scale i{width:56px;height:4px;border-radius:3px;background:linear-gradient(90deg,#ffe170,#ffab4a,#fa5e51)}.model-note{padding:10px 20px;font-size:9px;color:#6e8899;line-height:1.6}.chart-actions{display:flex;gap:6px}.chart-actions button,.chart-actions select{font-size:10px;padding:5px 7px}.chart-legend{display:flex;gap:13px;font-size:9px;color:#6f8a9b;padding:13px 20px 0}.chart-legend>span:last-child{margin-left:auto;font-family:Consolas,monospace;color:var(--cyan)}#waveform{width:100%;height:164px;display:block}.chart-bottom{padding:0 20px 12px;display:flex;justify-content:space-between;color:#718c9f;font-size:9px}.tag{font:9px Consolas,monospace;padding:4px 7px;border:1px solid #37505e;border-radius:3px;color:#91aab7}.field{display:block;padding:0 16px;font-size:10px;color:#839aa9;margin-top:15px}.field select{display:block;width:100%;margin-top:7px;font-size:11px;padding:8px}.button-row{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px}.button-row button{flex:1;font-size:10px;white-space:nowrap}.connection-details{margin:0 16px;padding:12px 0;border-top:1px solid #273541;display:grid;gap:9px;font-size:10px}.connection-details div{display:flex;justify-content:space-between}.connection-details span{color:#7891a3}.connection-details b{font:10px Consolas,'Microsoft YaHei',monospace;color:#b7ccd6}.connection-details small{font-size:9px;color:#e1b875}.device-note{background:#1c272d;color:#889ea9;margin:0 16px 12px;border-left:2px solid #48616a;padding:9px 10px;font-size:10px;line-height:1.7}#connection-message{color:#d9b26d;font-size:10px;margin:0 16px 12px;line-height:1.6}.demo-panel .panel-head{border:0;padding-bottom:8px}.switch{font-size:10px;color:#9bafbb;display:flex;align-items:center;gap:3px}.slider-label{display:flex;justify-content:space-between;margin:10px 16px;font-size:10px;color:#90a8b7}.slider-label output{font:13px Consolas;color:var(--amber)}.demo-panel>input{width:calc(100% - 32px);margin:8px 16px}.range-labels{display:flex;justify-content:space-between;font-size:8px;color:#657f91;margin:6px 16px}.xy-inputs{display:flex;gap:12px;margin:15px 16px 12px}.xy-inputs label{flex:1;min-width:0;font:9px Consolas;color:#8398a8}.xy-inputs input{margin-top:6px;font:12px Consolas}.hit-button{display:block;width:calc(100% - 32px);margin:0 16px;padding:10px}.tiny{font-size:9px;color:#668596;margin:10px 16px 14px;line-height:1.6}.sensor-row{padding:12px 16px;border-bottom:1px solid #1e2f3c}.sensor-row-top{display:flex;align-items:center;gap:7px;font-size:10px}.sensor-row-top i{width:5px;height:5px;border-radius:50%;background:var(--channel)}.sensor-row-top b{font:14px Consolas;color:var(--channel);margin-left:auto}.sensor-meta{font:8px Consolas,monospace;color:#738c9d;margin-top:5px;display:flex;justify-content:space-between}.sensor-bar{height:3px;background:#21323e;margin-top:8px;border-radius:3px;overflow:hidden}.sensor-bar i{height:100%;display:block;background:var(--channel);transition:width .1s}.sensor-foot{font-size:9px;color:#899eac;line-height:1.8;padding:12px 16px}.sensor-foot span{color:#586f80}.history-panel{margin-top:20px}.count-pill{margin-left:8px;color:#73bbbc;background:#1d323a;padding:2px 6px;border-radius:3px;font:10px Consolas}.history-actions{display:flex;gap:7px}.history-actions button,.history-actions select{font-size:10px;padding:6px 10px}.table-scroll{overflow:auto;min-height:140px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}th{font-weight:400;color:#7f97a7;font-size:10px;background:#14212b;padding:11px 18px}td{padding:12px 18px;border-bottom:1px solid #22303d;font:11px Consolas,'Microsoft YaHei',monospace;color:#afc2cf}tr:hover td{background:#152936}.selected-row td{background:#1b343f}td small{font-size:8px;color:#5b8e9a;margin-left:8px}td button{font-size:9px;padding:4px 8px}td .level{padding:3px 8px;border:1px solid #665534;border-radius:3px;color:#ebc36e;font:9px 'Microsoft YaHei',sans-serif}.level.medium{color:#efad66;border-color:#6f4d32}.level.high{color:#ed8c82;border-color:#673f41}.empty{text-align:center;font:11px 'Microsoft YaHei',sans-serif;color:#627e91;padding:42px}.table-footer{display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#688494;padding:12px 18px;gap:12px}.table-footer>div{display:flex;gap:12px;align-items:center}.table-footer button{font-size:9px;padding:4px 8px}footer{display:flex;justify-content:space-between;padding:23px 0;color:#506b7e;font:8px Consolas,monospace;letter-spacing:.8px}footer b{font-weight:400;color:#7a93a3;margin-left:8px}footer .status-dot{width:4px;height:4px;margin-right:6px}dialog{border:1px solid #3a5263;border-radius:9px;background:#111d28;color:#dbe6ed;max-width:720px;width:90vw;padding:0;box-shadow:0 20px 100px #0009}dialog::backdrop{background:#03090ebc;backdrop-filter:blur(4px)}.dialog-body{padding:10px 24px 25px;max-height:75vh;overflow:auto;line-height:1.9;font-size:12px;color:#a8bfcd}.dialog-body h3{color:#75dacf;font-size:13px;margin-top:20px}.dialog-body table td,.dialog-body table th{padding:6px}.dialog-body code{color:#c4e6e6}#clear-dialog{padding:24px;max-width:470px}#clear-dialog p{font-size:12px;color:#95a9b7;line-height:1.9}#clear-dialog .button-row{padding:12px 0 0}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%) translateY(100px);background:#23444a;color:#d0f4ed;padding:12px 23px;border:1px solid #3e706f;border-radius:6px;z-index:10;font-size:12px;transition:transform .2s;max-width:90vw}.toast.show{transform:translateX(-50%)}
+@media(min-width:1700px){.board-stage{height:430px}#waveform{height:190px}.monitor-grid{grid-template-columns:minmax(0,1fr) 330px}.metric strong{font-size:42px}.sensor-row{padding-top:15px;padding-bottom:15px}}
+@media(max-width:1250px){.rail{width:170px;padding:25px 10px}.brand{font-size:23px;margin-left:5px;gap:9px}.brand-small{font-size:7px}.workspace{margin-left:170px}header{padding:0 22px}.mode-banner{padding-left:22px;padding-right:22px}main{padding:20px 22px 0}.monitor-grid{grid-template-columns:minmax(0,1fr) 270px;gap:14px}.map-footer{padding:12px;flex-wrap:wrap}.coordinates{gap:10px}.heat-scale{display:none}.board-stage{height:310px}.chart-actions{gap:4px}.chart-actions button,.chart-actions select{padding:5px;font-size:9px}.panel-head{padding:14px}.metric{padding:15px}.header-right{gap:12px}.clock{display:none}.chart-legend{padding-left:14px}}
+@media(max-width:1000px){.rail{width:60px;padding:25px 6px}.brand{margin:0 auto 35px}.brand>span:last-child,.rail-label,.rail-bottom{display:none}.nav{font-size:0;justify-content:center;padding:13px 8px}.nav i{display:none}.nav span{font-size:20px}.workspace{margin-left:60px}.monitor-grid{grid-template-columns:minmax(0,1fr) 255px}.metric strong{font-size:30px}h1{font-size:21px}.board-stage{height:300px}.coordinates>span{font-size:9px}.chart-actions{flex-wrap:wrap;justify-content:flex-end}.metrics{gap:10px}}
+@media(max-width:780px){header{height:auto;padding:22px 16px;flex-wrap:wrap;gap:13px}main{padding:18px 12px 0}.mode-banner{padding:10px 16px;flex-wrap:wrap;gap:8px}.mode-banner>span:nth-of-type(2){width:100%;order:4}.metrics{grid-template-columns:repeat(2,1fr)}.monitor-grid{grid-template-columns:1fr}.right-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sensor-panel{grid-column:1/-1}.board-stage{height:340px}.table-footer{align-items:flex-start;flex-direction:column}.history-panel .panel-head{flex-wrap:wrap}.section-heading h2 span{display:none}footer{gap:12px;line-height:1.7}.eyebrow{font-size:8px;letter-spacing:1px}.board-meta{font-size:8px}.coordinates em{font-size:17px}}
+@media(max-width:460px){.rail{display:none}.workspace{margin-left:0}.right-column{display:flex}.board-stage{height:280px}.chart-panel .panel-head{flex-wrap:wrap}.header-right{width:100%}.map-footer{padding:10px}.coordinates{gap:7px}.coordinates>span{font-size:8px}.metric strong{font-size:28px}.metric{padding:13px}.table-footer>span{line-height:1.8}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.toast{visibility:hidden;opacity:0;pointer-events:none}.toast.show{visibility:visible;opacity:1}
+
+.map-controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.board-panel>.panel-head{flex-wrap:wrap}.trace-toolbar{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:12px 16px 0;color:#80b8b4;font-size:10px}.trace-toolbar[hidden]{display:none}.trace-toolbar button{font-size:10px}.drawing-mode{touch-action:none;user-select:none}#trace-layer{pointer-events:none}
+
+.calibration-panel{padding-bottom:18px}.calibration-panel>p,.calibration-panel>button{margin:12px 18px}.mapping-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mapping-fields label{display:grid;gap:8px}#calibration-dialog{width:min(800px,94vw)}#calibration-points{white-space:pre-wrap;max-height:160px;overflow:auto;color:#7cd9d0}#calibration-message{color:#f1c879;min-height:24px}#import-calibration{max-width:240px}.dialog-body .button-row{flex-wrap:wrap}.dialog-body input[type=file]{margin-top:8px}@media(max-width:600px){.mapping-fields{grid-template-columns:repeat(2,1fr)}}
+
+</style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzEwMjQyYiIvPjxwYXRoIGQ9Ik0xMSA4djI1aDIwdi03SDE4Vjh6IiBmaWxsPSIjNWRkYmQwIi8+PC9zdmc+DQo=" type="image/svg+xml"></head>
+<body>
+<aside class="rail"><a class="brand" href="#"><span class="brand-icon">L</span><span>LQL<span class="brand-small">ENGINEERING LAB</span></span></a><div class="rail-label">WORKSPACE / 工作台</div><a class="nav active" href="#monitor"><span>◈</span> 实时监测 <i>01</i></a><a class="nav" href="#history"><span>▤</span> 受击记录 <i id="nav-count">0</i></a><button class="nav" id="geometry-info"><span>⌖</span> 模型与坐标</button><button class="nav" id="web-help"><span>▧</span> 使用说明</button><div class="rail-bottom"><div class="hardware-icon">▱</div><b>HANDHELD ARMOR</b><p>STM32 · 四通道应变采集</p><span class="tag">V0.2 / WEB</span><hr><p>所有受力显示均为相对量<br>未经力值标定</p></div></aside>
+<div class="workspace" id="monitor"><header><div><div class="eyebrow">ARMOR IMPACT MONITORING SYSTEM</div><h1>LQL Armor Monitor <span>V0.2</span></h1></div><div class="header-right"><span id="source-badge" class="badge demo">● DEMO / SIMULATED</span><span class="clock" id="clock">--:--:--</span></div></header>
+<div class="mode-banner" id="mode-banner"><span class="status-dot"></span><b>模拟演示正在运行</b><span>数据由本机生成 · 未连接真实设备</span><button id="pause-demo">暂停模拟</button></div>
+<main>
+<div class="section-heading"><h2>实时概览 <span>LIVE OVERVIEW</span></h2><span class="muted" id="session-label">SESSION 001 · DEMO</span></div>
+<section class="metrics" aria-label="击打数据面板">
+<article class="metric"><div>累计击打 <span>↗</span></div><strong id="hit-count">0</strong><small>当前会话 / 设备计数</small></article>
+<article class="metric"><div>当前受力信号 <span>∿</span></div><strong id="current-power" class="cyan">0.0</strong><small>Power · 相对量</small></article>
+<article class="metric"><div>最近一次峰值 <span>⌁</span></div><strong id="last-peak">—</strong><small id="last-time">等待首次击打</small></article>
+<article class="metric"><div>历史最大峰值 <span>△</span></div><strong id="max-peak" class="amber">—</strong><small>当前来源历史 · 相对量</small></article>
+</section>
+<div class="monitor-grid"><div class="visual-column">
+<section class="panel board-panel"><div class="panel-head"><h2><span class="section-number">01</span> 受击位置</h2><div class="map-controls"><label class="switch"><input type="checkbox" id="show-halo">受击光晕</label><div class="segmented"><button class="active" id="heat-history">历史热区</button><button id="heat-latest">最近一次</button></div></div></div>
+<div class="board-meta"><span>FRONT PROJECTION <i>正面投影</i></span><span id="model-dimensions">STEP GEOMETRY</span></div>
+<div class="board-stage"><svg id="armor-map" viewBox="-90 -80 180 160" role="img" aria-label="STEP 装甲板真实轮廓及四个传感器，点击板面设置模拟位置"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="#25323f" stroke-width=".15"/></pattern><linearGradient id="plate-fill" x2="0" y2="1"><stop stop-color="#263440"/><stop offset="1" stop-color="#17222d"/></linearGradient><radialGradient id="heat-low"><stop stop-color="#ffe170" stop-opacity=".8"/><stop offset=".4" stop-color="#e5c65b" stop-opacity=".35"/><stop offset="1" stop-color="#ffe170" stop-opacity="0"/></radialGradient><radialGradient id="heat-mid"><stop stop-color="#ffab4a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff8739" stop-opacity=".5"/><stop offset="1" stop-color="#ff8739" stop-opacity="0"/></radialGradient><radialGradient id="heat-high"><stop stop-color="#ff7969"/><stop offset=".3" stop-color="#fa5e51" stop-opacity=".65"/><stop offset="1" stop-color="#fa5e51" stop-opacity="0"/></radialGradient><clipPath id="plate-clip"><path id="clip-outline"/></clipPath></defs>
+<rect x="-90" y="-80" width="180" height="160" fill="url(#grid)"/><g class="axes"><path d="M-82 0H82 M0-74V74"/><text x="82" y="-2">X</text><text x="2" y="-72">Y</text><text x="2" y="4">0</text></g><g id="plate-group"><path id="plate-outline" fill="url(#plate-fill)" stroke="#718393" stroke-width=".45"/><g id="plate-details"></g><g id="heat-layer" clip-path="url(#plate-clip)"></g><g id="trace-layer" clip-path="url(#plate-clip)"></g><g id="sensor-layer"></g><g id="selection-layer"></g></g><g id="map-ticks"></g></svg><div class="map-corner">MODEL / TCP ARMOR<br><b>STEP YZ → XY</b></div><div class="map-hint" id="map-hint">点击板面选点 · 再触发模拟击打</div></div>
+<div class="map-footer"><div class="coordinates"><span id="position-label">最近受击 · 估算坐标</span><b>X <em id="last-x">—</em><small>mm</small></b><b>Y <em id="last-y">—</em><small>mm</small></b></div><div class="heat-scale"><span>相对强度</span><i></i><span>低 → 高</span></div></div><div class="model-note">轮廓 / 支点来自 STEP；DEMO 通道排列为假设，真实定位需线束核对与校准。</div>
+</section>
+<section class="panel chart-panel"><div class="panel-head"><h2><span class="section-number">02</span> 实时受力曲线</h2><div class="chart-actions"><select id="curve-mode" aria-label="曲线通道"><option value="total">总受力 Power</option><option value="channels">四路独立信号</option></select><button id="pause-chart" title="仅冻结曲线，采集继续">冻结曲线</button><button id="clear-chart">清空曲线</button></div></div><div class="chart-legend" id="chart-legend"><span class="cyan">● Power</span><span>相对量 · 最近 20 秒</span><span id="chart-status">LIVE</span></div><canvas id="waveform" role="img" aria-label="最近二十秒的实时受力曲线"></canvas><div class="chart-bottom"><span id="chart-peak">可视窗口峰值 —</span><span id="receive-rate">接收 0 帧/s</span></div></section>
+</div><aside class="right-column">
+<section class="panel device-panel"><div class="panel-head"><h2>设备连接</h2><span id="device-state" class="tag">DEMO</span></div><label class="field">数据来源<select id="source" aria-label="数据来源"><option value="DEMO">DEMO · 模拟数据</option><option value="UART">UART · 有线真实数据</option><option value="CAN">CAN · SLCAN 计数接收</option><option value="OFFLINE">OFFLINE · 离线查看</option></select></label><label class="field">UART 协议<select id="uart-format"><option value="binary">V0.2 二进制 · 新固件</option><option value="json">V0.1 JSON · 兼容</option></select></label><label class="field">串口 / 已授权设备<select id="ports" aria-label="已授权串口" disabled><option value="">选择串口…</option></select></label><div class="button-row"><button id="choose-port" disabled>选择串口</button><button id="connect" disabled class="primary">连接设备</button><button id="disconnect" disabled>断开</button></div><div class="connection-details"><div><span>通信设置</span><b>115200 · 8N1</b></div><div><span>设备采样率</span><b id="sample-rate">50 Hz <small>模拟</small></b></div><div><span>有效数据接收</span><b id="rx-status">本机模拟</b></div><div><span>无效帧</span><b id="invalid-frames">0</b></div></div><p class="device-note" id="device-note">真实数据需要本包 V0.2 固件及 USB 转 TTL。DEMO 为模拟。</p><p id="connection-message" role="status" aria-live="polite"></p></section>
+<section class="panel calibration-panel"><div class="panel-head"><h2>实物定位标定</h2><span class="tag">WIRED V0.2</span></div><p id="calibration-state">等待真实设备</p><button id="open-calibration" class="primary">通道映射与位置标定</button><p class="tiny" id="wired-health">设备状态待接收</p><p class="tiny" id="wired-event-info">等待独立击打事件</p><p class="tiny" id="wired-quality"></p></section>
+<section class="panel demo-panel" id="demo-panel"><div class="panel-head"><h2>模拟控制</h2><label class="switch"><input id="auto-hit" type="checkbox" checked>随机击打</label></div><label class="field">演示方式<select id="demo-mode" aria-label="演示方式"><option value="hit">点按击打</option><option value="trace">按住划线 · DEMO</option></select></label><div class="trace-toolbar" id="trace-toolbar" hidden><span id="trace-status">0 笔 · 0 个轨迹点</span><button id="clear-traces">清空轨迹</button></div><label class="slider-label" for="strength">击打力度 <output id="strength-value">85</output></label><input type="range" id="strength" min="15" max="180" value="85"><div class="range-labels"><span>轻击</span><span>中击</span><span>重击</span></div><div class="xy-inputs"><label>X / mm<input id="target-x" type="number" value="0" step="1"></label><label>Y / mm<input id="target-y" type="number" value="0" step="1"></label></div><button id="manual-hit" class="primary hit-button">⌖ &nbsp; 触发一次击打</button><p class="tiny" id="target-note">模拟负载分布仅用于界面演示。可切换“按住划线”测试连续轨迹。</p></section>
+<section class="panel sensor-panel"><div class="panel-head"><h2>四路传感器</h2><span class="muted">RELATIVE</span></div><div id="sensor-values"></div><div class="sensor-foot">原始 ADC / 相对 Weight<br><span>通道编号从 ADC[0] 开始</span></div></section>
+</aside></div>
+<section class="panel history-panel" id="history"><div class="panel-head"><h2><span class="section-number">03</span> 受击历史 <span id="history-count" class="count-pill">0</span></h2><div class="history-actions"><select id="history-source" aria-label="历史来源筛选"><option value="ALL">全部来源</option><option value="DEMO">DEMO</option><option value="UART">UART</option><option value="CAN">CAN</option></select><button id="clear-history">清空记录</button><button id="export-csv">↓ 导出 CSV</button></div></div><div class="table-scroll"><table><thead><tr><th>时间 / 来源</th><th>击打计数</th><th>X / Y 估算 mm</th><th>峰值 / 相对量</th><th>四路 Weight</th><th>间隔 / 持续 ms</th><th>等级</th><th>位置</th></tr></thead><tbody id="history-body"></tbody></table></div><div class="table-footer"><span id="storage-note">本机自动保存 · 最多 2,000 条 · 导出为 UTF-8 CSV</span><div><button id="prev-page">上一页</button><span id="page-label">1 / 1</span><button id="next-page">下一页</button></div></div></section>
+<footer><span><i class="status-dot"></i> LQL ARMOR MONITOR <b>V0.2</b></span><span>浏览器本地记录 &nbsp; / &nbsp; Power ≠ N · Fx / Fy ≠ mm</span></footer>
+<dialog id="web-help-dialog"><div class="panel-head"><h2>V0.2 网页版使用说明</h2><button id="close-web-help">关闭</button></div><div class="dialog-body"><h3>打开即演示</h3><p>页面默认 DEMO，所有演示击打和划线均为模拟。光晕可开关；划线仅模拟，不属于真实击打定位。</p><h3>有线真实接入</h3><p>需要配套 V0.2 固件和 3.3V 逻辑 USB 转 TTL。板 U5-1 TXD 接适配器 RX，U5-4 GND 共地，适配器 TX 与 VCC 不接，板子使用原来已验证的供电。U5 脚号按 EDA/实物标记确认，不猜左右方向。Type-C 仅供电。</p><p>Chrome / Edge 选择 UART、V0.2 二进制、选择串口并连接。旧固件不会自动变成完整遥测。网页不远程连接别人电脑上的板子。</p><h3>逐击记录与位置</h3><p>新固件按完整四路扫描处理，独立发送事件峰值、设备时间和四路数据。位置须先核对通道、采集至少五个已知位置（每点三次）并拟合。拟合残差不是实物精度，请用未参与拟合的位置独立验证。标定按芯片 UID 存储，可导出 JSON。</p><p>饱和、采样间断、长接触超时和近邻波形分裂候选不会强行显示位置。计数可能包含候选，查看质量说明。50Hz 遥测加事件峰值不是完整1kHz原始波形。</p><h3>记录与分享</h3><p>访问者各自的历史和标定保存在各自浏览器中，不互相同步；CSV在本机导出。设备毫秒时间用于事件间隔，绝对电脑时间没有双向同步。连接断开不会偷偷切回模拟。</p><h3>版本状态</h3><p>固件和软件已经完成编译、合成波形与界面测试；真实位置精度、漏计率、最快击打间隔仍需上板验收。Power 未标定为 N，Fx/Fy 不是毫米坐标。ST-Link 烧录请按交付包内“先看这里.html”操作。</p></div></dialog></main></div>
+<dialog id="model-dialog"><div class="panel-head"><h2>模型与坐标依据</h2><button id="close-model">关闭</button></div><div class="dialog-body" id="model-info"></div></dialog>
+<dialog id="clear-dialog"><h2>清空受击历史？</h2><p>将删除本机保存的所有来源记录和热区。设备自身击打计数不受影响。</p><div class="button-row"><button id="cancel-clear">取消</button><button id="confirm-clear" class="danger">确认清空</button></div></dialog>
+<dialog id="calibration-dialog"><div class="panel-head"><h2>真实装甲板 · 位置标定</h2><button id="close-calibration">关闭</button></div><div class="dialog-body">
+<p>芯片 UID：<code id="calibration-uid">未连接</code></p>
+<p>只采集 V0.2 真实 UART 击打。上电归零时保持无载；更改线束、传感器安装、握持方式后重新标定。先按正面示意图逐支点施力，观察四路响应，确认通道和极性。</p>
+<div class="mapping-fields" id="mapping-fields"></div>
+<label class="switch"><input type="checkbox" id="mapping-confirm">我已按实物核对通道对应关系</label>
+<p><button id="save-mapping">保存映射并重建标定</button></p>
+<p>在板面标出中心和四个方向的已知坐标（建议 9 点）。每个位置轻敲 3 次；坐标原点和方向见“模型与坐标”。只在已采集标定区域内估算，不外推边缘。</p>
+<div class="xy-inputs"><label>已知 X / mm<input id="cal-x" type="number" min="-47.5" max="47.5" step="0.1" value="0"></label><label>已知 Y / mm<input id="cal-y" type="number" min="-42.7" max="42.7" step="0.1" value="0"></label></div>
+<div class="button-row"><button id="capture-calibration">采集此点 · 接下来 3 次击打</button><button id="undo-calibration">撤销最后一点</button></div>
+<pre id="calibration-points"></pre><p id="calibration-fit"></p>
+<div class="button-row"><button class="primary" id="fit-calibration">拟合并启用定位</button><button id="check-calibration">在此坐标独立验证一次</button></div>
+<p id="calibration-message" role="status" aria-live="polite"></p>
+<div class="button-row"><button id="export-calibration">导出标定 JSON</button><label>导入同芯片标定<input type="file" id="import-calibration" accept=".json"></label></div>
+<p class="tiny">标定按芯片 UID 保存在当前浏览器；训练残差不代表实物精度。Power 仍为相对量。大幅余振可能与新击打相似，标记为候选的事件必须实测确认。</p>
+</div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+window.ARMOR_GEOMETRY = {"width": 135, "height": 125, "thickness": 3, "outline": "M-62.3787 -24.8787 L-62.1545 -24.6278 L-61.9598 -24.3535 L-61.7971 -24.0590 L-61.6683 -23.7482 L-61.5752 -23.4249 L-61.5189 -23.0933 L-61.5000 -22.7574 L-61.5000 22.7574 L-61.5189 23.0933 L-61.5752 23.4249 L-61.6683 23.7482 L-61.7971 24.0590 L-61.9598 24.3535 L-62.1545 24.6278 L-62.3787 24.8787 L-67.2071 29.7071 L-67.4239 30.0315 L-67.5000 30.4142 L-67.5000 57.0858 L-67.4239 57.4685 L-67.2071 57.7929 L-62.7929 62.2071 L-62.4685 62.4239 L-62.0858 62.5000 L62.0858 62.5000 L62.4685 62.4239 L62.7929 62.2071 L67.2071 57.7929 L67.4239 57.4685 L67.5000 57.0858 L67.5000 30.4142 L67.4239 30.0315 L67.2071 29.7071 L62.3787 24.8787 L62.1545 24.6278 L61.9598 24.3535 L61.7971 24.0590 L61.6683 23.7482 L61.5752 23.4249 L61.5189 23.0933 L61.5000 22.7574 L61.5000 -22.7574 L61.5189 -23.0933 L61.5752 -23.4249 L61.6683 -23.7482 L61.7971 -24.0590 L61.9598 -24.3535 L62.1545 -24.6278 L62.3787 -24.8787 L67.2071 -29.7071 L67.4239 -30.0315 L67.5000 -30.4142 L67.5000 -57.0858 L67.4239 -57.4685 L67.2071 -57.7929 L62.7929 -62.2071 L62.4685 -62.4239 L62.0858 -62.5000 L-62.0858 -62.5000 L-62.4685 -62.4239 L-62.7929 -62.2071 L-67.2071 -57.7929 L-67.4239 -57.4685 L-67.5000 -57.0858 L-67.5000 -30.4142 L-67.4239 -30.0315 L-67.2071 -29.7071 Z", "details": ["M-41.7500 30.0000 L-41.7500 -30.0000 L-41.7432 -30.3028 L-41.7228 -30.6051 L-41.6889 -30.9061 L-41.6415 -31.2053 L-41.5808 -31.5020 L-41.5067 -31.7958 L-41.4196 -32.0859 L-41.3196 -32.3718 L-41.2068 -32.6529 L-41.0815 -32.9287 L-40.9440 -33.1986 L-40.7945 -33.4621 L-40.6334 -33.7186 L-40.4609 -33.9676 L-40.2774 -34.2086 L-40.0832 -34.4411 L-39.8789 -34.6647 L-39.6647 -34.8789 L-39.4411 -35.0832 L-39.2086 -35.2774 L-38.9676 -35.4609 L-38.7186 -35.6334 L-38.4621 -35.7945 L-38.1986 -35.9440 L-37.9287 -36.0815 L-37.6529 -36.2068 L-37.3718 -36.3196 L-37.0859 -36.4196 L-36.7957 -36.5067 L-36.5020 -36.5808 L-36.2053 -36.6415 L-35.9061 -36.6889 L-35.6051 -36.7228 L-35.3028 -36.7432 L-35.0000 -36.7500 L35.0000 -36.7500 L35.3028 -36.7432 L35.6051 -36.7228 L35.9061 -36.6889 L36.2053 -36.6415 L36.5020 -36.5808 L36.7957 -36.5067 L37.0859 -36.4196 L37.3718 -36.3196 L37.6529 -36.2068 L37.9287 -36.0815 L38.1986 -35.9440 L38.4621 -35.7945 L38.7186 -35.6334 L38.9676 -35.4609 L39.2086 -35.2774 L39.4411 -35.0832 L39.6647 -34.8789 L39.8789 -34.6647 L40.0832 -34.4411 L40.2774 -34.2086 L40.4609 -33.9676 L40.6334 -33.7186 L40.7945 -33.4621 L40.9440 -33.1986 L41.0815 -32.9287 L41.2068 -32.6529 L41.3196 -32.3718 L41.4196 -32.0859 L41.5067 -31.7958 L41.5808 -31.5020 L41.6415 -31.2053 L41.6889 -30.9061 L41.7228 -30.6051 L41.7432 -30.3028 L41.7500 -30.0000 L41.7500 30.0000 L41.7432 30.3028 L41.7228 30.6051 L41.6889 30.9061 L41.6415 31.2053 L41.5808 31.5020 L41.5067 31.7958 L41.4196 32.0859 L41.3196 32.3718 L41.2068 32.6529 L41.0815 32.9287 L40.9440 33.1986 L40.7945 33.4621 L40.6334 33.7186 L40.4609 33.9676 L40.2774 34.2086 L40.0832 34.4411 L39.8789 34.6647 L39.6647 34.8789 L39.4411 35.0832 L39.2086 35.2774 L38.9676 35.4609 L38.7186 35.6334 L38.4621 35.7945 L38.1986 35.9440 L37.9287 36.0815 L37.6529 36.2068 L37.3718 36.3196 L37.0859 36.4196 L36.7957 36.5067 L36.5020 36.5808 L36.2053 36.6415 L35.9061 36.6889 L35.6051 36.7228 L35.3028 36.7432 L35.0000 36.7500 L-35.0000 36.7500 L-35.3028 36.7432 L-35.6051 36.7228 L-35.9061 36.6889 L-36.2053 36.6415 L-36.5020 36.5808 L-36.7957 36.5067 L-37.0859 36.4196 L-37.3718 36.3196 L-37.6529 36.2068 L-37.9287 36.0815 L-38.1986 35.9440 L-38.4621 35.7945 L-38.7186 35.6334 L-38.9676 35.4609 L-39.2086 35.2774 L-39.4411 35.0832 L-39.6647 34.8789 L-39.8789 34.6647 L-40.0832 34.4411 L-40.2774 34.2086 L-40.4609 33.9676 L-40.6334 33.7186 L-40.7945 33.4621 L-40.9440 33.1986 L-41.0815 32.9287 L-41.2068 32.6529 L-41.3196 32.3718 L-41.4196 32.0859 L-41.5067 31.7958 L-41.5808 31.5020 L-41.6415 31.2053 L-41.6889 30.9061 L-41.7228 30.6051 L-41.7432 30.3028 Z", "M47.5000 -56.2500 L47.8025 -56.2385 L48.1033 -56.2042 L48.4006 -56.1473 L48.6928 -56.0680 L48.9781 -55.9669 L49.2550 -55.8444 L49.5218 -55.7014 L49.7771 -55.5386 L50.0192 -55.3570 L50.2470 -55.1576 L50.4590 -54.9415 L50.6541 -54.7100 L50.8311 -54.4644 L50.9891 -54.2061 L51.1270 -53.9367 L51.2442 -53.6575 L51.3399 -53.3703 L51.4136 -53.0767 L51.4650 -52.7784 L51.4935 -52.4770 L51.4993 -52.1743 L51.4821 -51.8721 L51.4421 -51.5720 L51.3796 -51.2758 L51.2948 -50.9852 L51.1882 -50.7018 L51.0606 -50.4273 L50.9125 -50.1632 L50.7449 -49.9111 L50.5588 -49.6724 L50.3551 -49.4485 L50.1350 -49.2406 L49.8999 -49.0499 L49.6510 -48.8776 L49.3898 -48.7246 L49.1177 -48.5917 L48.8364 -48.4799 L48.5475 -48.3896 L48.2525 -48.3214 L47.9532 -48.2758 L47.6514 -48.2529 L47.3486 -48.2529 L47.0468 -48.2758 L46.7475 -48.3214 L46.4525 -48.3896 L46.1636 -48.4799 L45.8823 -48.5917 L45.6102 -48.7246 L45.3490 -48.8776 L45.1001 -49.0499 L44.8650 -49.2406 L44.6449 -49.4485 L44.4412 -49.6724 L44.2551 -49.9111 L44.0875 -50.1632 L43.9394 -50.4273 L43.8118 -50.7018 L43.7052 -50.9852 L43.6204 -51.2758 L43.5579 -51.5720 L43.5179 -51.8721 L43.5007 -52.1743 L43.5065 -52.4770 L43.5350 -52.7784 L43.5864 -53.0767 L43.6601 -53.3703 L43.7558 -53.6575 L43.8730 -53.9367 L44.0109 -54.2061 L44.1689 -54.4644 L44.3459 -54.7100 L44.5410 -54.9415 L44.7530 -55.1576 L44.9808 -55.3570 L45.2229 -55.5386 L45.4782 -55.7014 L45.7450 -55.8444 L46.0219 -55.9669 L46.3072 -56.0680 L46.5994 -56.1473 L46.8967 -56.2042 L47.1975 -56.2385 Z", "M-47.5000 -56.2500 L-47.1975 -56.2385 L-46.8967 -56.2042 L-46.5994 -56.1473 L-46.3072 -56.0680 L-46.0219 -55.9669 L-45.7450 -55.8444 L-45.4782 -55.7014 L-45.2229 -55.5386 L-44.9808 -55.3570 L-44.7530 -55.1576 L-44.5410 -54.9415 L-44.3459 -54.7100 L-44.1689 -54.4644 L-44.0109 -54.2061 L-43.8730 -53.9367 L-43.7558 -53.6575 L-43.6601 -53.3703 L-43.5864 -53.0767 L-43.5350 -52.7784 L-43.5065 -52.4770 L-43.5007 -52.1743 L-43.5179 -51.8721 L-43.5579 -51.5720 L-43.6204 -51.2758 L-43.7052 -50.9852 L-43.8118 -50.7018 L-43.9394 -50.4273 L-44.0875 -50.1632 L-44.2551 -49.9111 L-44.4412 -49.6724 L-44.6449 -49.4485 L-44.8650 -49.2406 L-45.1001 -49.0499 L-45.3490 -48.8776 L-45.6102 -48.7246 L-45.8823 -48.5917 L-46.1636 -48.4799 L-46.4525 -48.3896 L-46.7475 -48.3214 L-47.0468 -48.2758 L-47.3486 -48.2529 L-47.6514 -48.2529 L-47.9532 -48.2758 L-48.2525 -48.3214 L-48.5475 -48.3896 L-48.8364 -48.4799 L-49.1177 -48.5917 L-49.3898 -48.7246 L-49.6510 -48.8776 L-49.8999 -49.0499 L-50.1350 -49.2406 L-50.3551 -49.4485 L-50.5588 -49.6724 L-50.7449 -49.9111 L-50.9125 -50.1632 L-51.0606 -50.4273 L-51.1882 -50.7018 L-51.2948 -50.9852 L-51.3796 -51.2758 L-51.4421 -51.5720 L-51.4821 -51.8721 L-51.4993 -52.1743 L-51.4935 -52.4770 L-51.4650 -52.7784 L-51.4136 -53.0767 L-51.3399 -53.3703 L-51.2442 -53.6575 L-51.1270 -53.9367 L-50.9891 -54.2061 L-50.8311 -54.4644 L-50.6541 -54.7100 L-50.4590 -54.9415 L-50.2470 -55.1576 L-50.0192 -55.3570 L-49.7771 -55.5386 L-49.5218 -55.7014 L-49.2550 -55.8444 L-48.9781 -55.9669 L-48.6928 -56.0680 L-48.4006 -56.1473 L-48.1033 -56.2042 L-47.8025 -56.2385 Z", "M47.5000 48.2500 L47.8025 48.2615 L48.1033 48.2958 L48.4006 48.3527 L48.6928 48.4320 L48.9781 48.5331 L49.2550 48.6556 L49.5218 48.7986 L49.7771 48.9614 L50.0192 49.1430 L50.2470 49.3424 L50.4590 49.5585 L50.6541 49.7900 L50.8311 50.0356 L50.9891 50.2939 L51.1270 50.5633 L51.2442 50.8425 L51.3399 51.1297 L51.4136 51.4233 L51.4650 51.7216 L51.4935 52.0230 L51.4993 52.3257 L51.4821 52.6279 L51.4421 52.9280 L51.3796 53.2242 L51.2948 53.5148 L51.1882 53.7982 L51.0606 54.0727 L50.9125 54.3368 L50.7449 54.5889 L50.5588 54.8276 L50.3551 55.0515 L50.1350 55.2594 L49.8999 55.4501 L49.6510 55.6224 L49.3898 55.7754 L49.1177 55.9083 L48.8364 56.0201 L48.5475 56.1104 L48.2525 56.1786 L47.9532 56.2242 L47.6514 56.2471 L47.3486 56.2471 L47.0468 56.2242 L46.7475 56.1786 L46.4525 56.1104 L46.1636 56.0201 L45.8823 55.9083 L45.6102 55.7754 L45.3490 55.6224 L45.1001 55.4501 L44.8650 55.2594 L44.6449 55.0515 L44.4412 54.8276 L44.2551 54.5889 L44.0875 54.3368 L43.9394 54.0727 L43.8118 53.7982 L43.7052 53.5148 L43.6204 53.2242 L43.5579 52.9280 L43.5179 52.6279 L43.5007 52.3257 L43.5065 52.0230 L43.5350 51.7216 L43.5864 51.4233 L43.6601 51.1297 L43.7558 50.8425 L43.8730 50.5633 L44.0109 50.2939 L44.1689 50.0356 L44.3459 49.7900 L44.5410 49.5585 L44.7530 49.3424 L44.9808 49.1430 L45.2229 48.9614 L45.4782 48.7986 L45.7450 48.6556 L46.0219 48.5331 L46.3072 48.4320 L46.5994 48.3527 L46.8967 48.2958 L47.1975 48.2615 Z", "M-47.5000 48.2500 L-47.1975 48.2615 L-46.8967 48.2958 L-46.5994 48.3527 L-46.3072 48.4320 L-46.0219 48.5331 L-45.7450 48.6556 L-45.4782 48.7986 L-45.2229 48.9614 L-44.9808 49.1430 L-44.7530 49.3424 L-44.5410 49.5585 L-44.3459 49.7900 L-44.1689 50.0356 L-44.0109 50.2939 L-43.8730 50.5633 L-43.7558 50.8425 L-43.6601 51.1297 L-43.5864 51.4233 L-43.5350 51.7216 L-43.5065 52.0230 L-43.5007 52.3257 L-43.5179 52.6279 L-43.5579 52.9280 L-43.6204 53.2242 L-43.7052 53.5148 L-43.8118 53.7982 L-43.9394 54.0727 L-44.0875 54.3368 L-44.2551 54.5889 L-44.4412 54.8276 L-44.6449 55.0515 L-44.8650 55.2594 L-45.1001 55.4501 L-45.3490 55.6224 L-45.6102 55.7754 L-45.8823 55.9083 L-46.1636 56.0201 L-46.4525 56.1104 L-46.7475 56.1786 L-47.0468 56.2242 L-47.3486 56.2471 L-47.6514 56.2471 L-47.9532 56.2242 L-48.2525 56.1786 L-48.5475 56.1104 L-48.8364 56.0201 L-49.1177 55.9083 L-49.3898 55.7754 L-49.6510 55.6224 L-49.8999 55.4501 L-50.1350 55.2594 L-50.3551 55.0515 L-50.5588 54.8276 L-50.7449 54.5889 L-50.9125 54.3368 L-51.0606 54.0727 L-51.1882 53.7982 L-51.2948 53.5148 L-51.3796 53.2242 L-51.4421 52.9280 L-51.4821 52.6279 L-51.4993 52.3257 L-51.4935 52.0230 L-51.4650 51.7216 L-51.4136 51.4233 L-51.3399 51.1297 L-51.2442 50.8425 L-51.1270 50.5633 L-50.9891 50.2939 L-50.8311 50.0356 L-50.6541 49.7900 L-50.4590 49.5585 L-50.2470 49.3424 L-50.0192 49.1430 L-49.7771 48.9614 L-49.5218 48.7986 L-49.2550 48.6556 L-48.9781 48.5331 L-48.6928 48.4320 L-48.4006 48.3527 L-48.1033 48.2958 L-47.8025 48.2615 Z"], "sensors": [{"solid": 17315, "world": [125.4583737520297, 50.79243623241967, 180.66390998946193], "x": -47.5, "y": 42.7, "bbox": [124.45837375202869, 46.84243623241964, 164.81390998946205, 126.4583737520307, 54.7424362324197, 196.5139099894618], "label": "左上"}, {"solid": 17314, "world": [125.45837375202083, 145.79243623241905, 180.66390998946662], "x": 47.5, "y": 42.7, "bbox": [124.45837375202032, 141.8424362324191, 164.8139099894667, 126.45837375202134, 149.74243623241904, 196.5139099894665], "label": "右上"}, {"solid": 17317, "world": [125.45837375202726, 50.792436232424194, 95.26390998946123], "x": -47.5, "y": -42.7, "bbox": [124.45837375202674, 46.84243623242411, 79.41390998946133, 126.45837375202778, 54.742436232424275, 111.11390998946112], "label": "左下"}, {"solid": 17316, "world": [125.45837375201842, 145.79243623242405, 95.26390998946589], "x": 47.5, "y": -42.7, "bbox": [124.45837375201741, 141.84243623242406, 79.41390998946599, 126.45837375201941, 149.742436232424, 111.11390998946578], "label": "右下"}], "frontFace": 174358, "centerWorld": [130.9583737520582, 98.29243623242294, 137.9639099894643], "description": "由 TCP装甲板.step 板面零件的前侧最大平面边界提取，保留真实圆角、缺口与孔位。四个应变桥包含一个子零件与装配体内三个实体。", "coordinateNote": "板面位于全局 Y–Z 平面，外侧为全局 +X（远离底壳与支架）。视线由 +X 指向 −X；显示 X=STEP Y−98.292436，显示 Y=STEP Z−137.963910；SVG 向下轴取 −显示 Y。正面上下约定采用 STEP +Z 为上，未以现场线束确认安装朝向。"};
+
+</script><script>
+/* Shared, dependency-free domain model. Also loaded by Node's verification suite. */
+(function(root){
+'use strict';
+const finite=(x)=>typeof x==='number'&&Number.isFinite(x);
+const uint=(x)=>Number.isInteger(x)&&x>=0&&x<=4294967295;
+function validateFrame(f){
+ if(!f||f.version!==1||!uint(f.timestamp)||!uint(f.hit)) throw Error('遥测版本、时间或计数无效');
+ for(const k of ['adc','weight']) if(!Array.isArray(f[k])||f[k].length!==4||!f[k].every(finite)) throw Error(k+' 必须包含四个有限数值');
+ if(!f.adc.every(x=>Number.isInteger(x)&&x>=0&&x<=4095)) throw Error('ADC 超出 12-bit 范围');
+ if(!f.weight.every(x=>Math.abs(x)<=10000)||!['power','fx','fy'].every(k=>finite(f[k])&&Math.abs(f[k])<=40000)) throw Error('相对受力数值异常');
+ if(f.sampleRate!==undefined&&(!finite(f.sampleRate)||f.sampleRate<=0||f.sampleRate>100000)) throw Error('采样率无效');
+ return {...f,adc:[...f.adc],weight:[...f.weight]};
+}
+class LineParser{
+ constructor(onFrame,onError){this.buffer='';this.onFrame=onFrame;this.onError=onError;this.dropping=false;}
+ push(chunk){
+  for(const part of chunk.split(/(?<=\n)/)){
+   if(!this.dropping) this.buffer+=part;
+   if(this.buffer.length>4096){this.buffer='';this.dropping=true;this.onError(Error('帧长度超过 4096 字符'));}
+   if(part.endsWith('\n')){
+    if(!this.dropping&&this.buffer.trim()) try{this.onFrame(validateFrame(JSON.parse(this.buffer)));}catch(e){this.onError(e);}
+    this.buffer='';this.dropping=false;
+   }
+  }
+ }
+}
+function decodeCan(line){
+ // Passive LAWICEL/SLCAN standard data frames only; optional 4-hex timestamp.
+ const m=/^t([0-9a-f]{3})([0-8])([0-9a-f]*)(?:\r)?$/i.exec(line.trim());
+ if(!m) throw Error('不是 SLCAN 标准数据帧');
+ const dlc=Number(m[2]); if(m[3].length!==dlc*2&&m[3].length!==dlc*2+4) throw Error('CAN DLC 与数据长度不匹配');
+ if(parseInt(m[1],16)!==0x010) return null;
+ if(dlc!==8) throw Error('当前 0x010 固件帧要求 DLC=8');
+ const b=m[3].match(/../g).slice(0,4).map(x=>parseInt(x,16));
+ return {hit:(b[0]+b[1]*256+b[2]*65536+b[3]*16777216)>>>0};
+}
+function estimate(weight,sensors){
+ const w=weight.map(x=>Math.max(0,x)),sum=w.reduce((a,b)=>a+b,0);
+ if(sum<1) return null;
+ return {x:w.reduce((a,b,i)=>a+b*sensors[i].x,0)/sum,y:w.reduce((a,b,i)=>a+b*sensors[i].y,0)/sum};
+}
+function level(p){return p===null?'未知':p<40?'轻击':p<100?'中击':'重击';}
+function csv(events){
+ const fields=['source','session','time_iso','device_timestamp_ms','hit','x_est_mm','y_est_mm','power_relative','adc0','adc1','adc2','adc3','weight0','weight1','weight2','weight3','level','quality','protocol','device_uid','boot','packet_seq','duration_ms','interval_ms','flags','calibration_id'];
+ const cell=v=>'"'+String(v??'').replaceAll('"','""')+'"';
+ return '\uFEFF'+[fields,...events.map(e=>[e.source,e.session,new Date(e.time).toISOString(),e.timestamp,e.hit,e.x===null?'':e.x.toFixed(3),e.y===null?'':e.y.toFixed(3),e.peak,...(e.adc||[null,null,null,null]),...(e.weight||[null,null,null,null]),e.level,e.quality,e.protocol,e.uid,e.boot,e.seq,e.duration,e.interval,e.flags,e.calibration])].map(r=>r.map(cell).join(',')).join('\r\n');
+}
+class Monitor{
+ constructor(sensors){this.sensors=sensors;this.events=[];this.revision=0;this.series=[];this.source='DEMO';this.session=0;this.start('DEMO');}
+ start(source){this.source=source;this.session++;this.current=null;this.count=0;this.lastHit=null;this.maxPeak=null;this.series=[];this.previousHit=null;this.previousTimestamp=null;this.window=[];this.receivedAt=0;this.times=[];this.invalid=0;this.notice='';}
+ ingest(f,now=Date.now(),located=false){
+  f=validateFrame(f);
+  // Reboot or counter reset starts a fresh event baseline, never creates a burst of phantom hits.
+  if(this.previousTimestamp!==null&&f.timestamp<this.previousTimestamp){this.previousHit=null;this.window=[];this.notice='设备时钟回退 / 重启，已重新建立计数基线';}
+  this.previousTimestamp=f.timestamp;
+  this.current=f;this.count=f.hit;this.receivedAt=now;this.times.push(now);this.times=this.times.filter(t=>now-t<2000);
+  this.series.push({time:now,power:f.power,weight:f.weight});this.series=this.series.filter(v=>now-v.time<20000).slice(-4000);
+  this.window.push(f);this.window=this.window.filter(v=>f.timestamp-v.timestamp<=500);
+  if(this.source==='DEMO'&&this.previousHit===null) this.previousHit=f.hit;
+  if(this.previousHit!==null&&f.hit>this.previousHit){
+   let peak=this.window.reduce((a,b)=>b.power>a.power?b:a,f),delta=f.hit-this.previousHit;
+   const pos=located?estimate(peak.weight,this.sensors):null;
+   const event={source:this.source,session:this.session,time:now,timestamp:peak.timestamp,hit:f.hit,x:pos?.x??null,y:pos?.y??null,peak:peak.power,adc:peak.adc,weight:peak.weight,level:level(peak.power),quality:delta>1?`合并 ${delta} 次计数变化；窗口峰值，非逐击真峰值`:this.source==='DEMO'?'模拟 / 几何估算':'接收窗口峰值；位置未校准'};
+   this.add(event);this.window=[];
+  }else if(this.previousHit!==null&&f.hit<this.previousHit){this.notice='设备击打计数已复位';this.window=[];}
+  this.previousHit=f.hit;
+ }
+ ingestCount(f,now=Date.now()){
+  this.count=f.hit;this.receivedAt=now;this.times.push(now);this.times=this.times.filter(t=>now-t<2000);
+  if(this.previousHit!==null&&f.hit>this.previousHit) this.add({source:'CAN',session:this.session,time:now,timestamp:null,hit:f.hit,x:null,y:null,peak:null,adc:null,weight:null,level:'未知',quality:`仅计数；增加 ${f.hit-this.previousHit} 次，无位置 / 力值`});
+  if(this.previousHit!==null&&f.hit<this.previousHit) this.notice='设备击打计数已复位';
+  this.previousHit=f.hit;
+ }
+ add(e){this.revision++;this.events.push(e);if(this.events.length>2000)this.events.shift();this.lastHit=e;if(e.peak!==null)this.maxPeak=Math.max(this.maxPeak??e.peak,e.peak);}
+ clearEvents(){this.revision++;this.events=[];this.lastHit=null;this.maxPeak=null;}
+ rate(now=Date.now()){return this.times.filter(t=>now-t<2000).length/2;}
+}
+class Simulator{
+ constructor(sensors){this.sensors=sensors;this.time=0;this.hit=0;this.pulse=null;this.contact=null;this.auto=true;this.next=1400;}
+ setContact(x,y,power){this.contact={x,y,power};}
+ endContact(){this.contact=null;}
+ strike(x,y,power){if(this.pulse||this.contact)return false;this.pulse={x,y,power,start:this.time};return true;}
+ step(){
+  this.time+=20;
+  if(this.auto&&this.time>=this.next&&!this.pulse&&!this.contact){this.strike((Math.random()-.5)*1.8*Math.max(...this.sensors.map(s=>s.x)),(Math.random()-.5)*1.8*Math.max(...this.sensors.map(s=>s.y)),25+Math.random()*140);this.next=this.time+1500+Math.random()*2600;}
+  let weights=[0,0,0,0].map(()=>Math.random()*.25);
+  if(this.pulse||this.contact){
+   const p=this.contact||this.pulse,t=this.time-p.start;
+   // Bilinear load distribution over actual STEP support centres.
+   const xmin=Math.min(...this.sensors.map(s=>s.x)),xmax=Math.max(...this.sensors.map(s=>s.x));
+   const ymin=Math.min(...this.sensors.map(s=>s.y)),ymax=Math.max(...this.sensors.map(s=>s.y));
+   const u=Math.max(0,Math.min(1,(p.x-xmin)/(xmax-xmin))),v=Math.max(0,Math.min(1,(p.y-ymin)/(ymax-ymin)));
+   const envelope=this.contact?p.power:Math.exp(-Math.pow((t-80)/48,2))*p.power;
+   weights=this.sensors.map(s=>envelope*(s.x<0?1-u:u)*(s.y<0?1-v:v));
+   if(!this.contact&&t>=260){this.hit++;this.pulse=null;}
+  }
+  return {version:1,timestamp:this.time,hit:this.hit,adc:weights.map((w,i)=>Math.round(2048+w*5*([0,3].includes(i)?-1:1))),weight:weights,power:weights.reduce((a,b)=>a+b,0),fx:weights[1]+weights[3]-weights[0]-weights[2],fy:weights[0]+weights[1]-weights[2]-weights[3],sampleRate:50};
+ }
+}
+const api={validateFrame,LineParser,decodeCan,estimate,level,csv,Monitor,Simulator};
+if(typeof module!=='undefined')module.exports=api;else root.ArmorCore=api;
+})(typeof window==='undefined'?this:window);
+
+</script><script>
+/* V0.2 binary transport and calibrated location. Pure functions shared by Node tests. */
+(function(root){
+'use strict';
+const SIZE=104,FLAG={READY:1,ACTIVE:2,SATURATED:4,TIMEOUT:8,SPLIT:16,GAP:32,DISABLED:64,UNSTABLE:128};
+function crc16(b){let c=65535;for(const x of b){c^=x<<8;for(let i=0;i<8;i++)c=((c&32768)?(c<<1)^0x1021:c<<1)&65535;}return c;}
+function decode(b){
+ if(b.length!==SIZE||b[0]!==165||b[1]!==90||b[2]!==2)throw Error('不是 V0.2 数据帧');
+ const d=new DataView(b.buffer,b.byteOffset,b.byteLength),u16=p=>d.getUint16(p,true),i16=p=>d.getInt16(p,true),u32=p=>d.getUint32(p,true);
+ if(u16(4)!==SIZE||![1,2].includes(b[3])||u16(102)!==crc16(b.subarray(0,102)))throw Error('帧长度 / 类型 / CRC 校验失败');
+ const f={protocol:2,version:1,type:b[3]===1?'telemetry':'event',flags:u16(6),seq:u32(8),boot:u32(12),timestamp:u32(16),hit:u32(20),sampleRate:u16(24),duration:u16(26),
+ adc:[0,1,2,3].map(i=>u16(28+i*2)),weight:[0,1,2,3].map(i=>i16(36+i*2)/5),power:i16(44)/5,fx:i16(46)/5,fy:i16(48)/5,
+ eventDrops:u32(52),sampleGaps:u32(56),start:u32(60),peakAt:u32(64),windowPeak:i16(68)/5,zero:[0,1,2,3].map(i=>u16(70+i*2)),
+ on:u16(78)/5,off:u16(80)/5,refractory:u16(82),release:u16(84),maxEvent:u16(86),uid:Array.from(b.subarray(88,100),x=>x.toString(16).padStart(2,'0')).join('')};
+ if(f.adc.some(v=>v>4095)||f.zero.some(v=>v>4095)||f.sampleRate!==1000)throw Error('设备采样字段异常');
+ return f;
+}
+class BinaryParser{
+ constructor(onFrame,onError){this.onFrame=onFrame;this.onError=onError;this.b=[];this.noise=false;}
+ push(chunk){
+  // Bounded byte-by-byte resynchronization, even on a huge corrupt input.
+  for(const byte of chunk){
+   this.b.push(byte);
+   while(this.b.length>=2&&(this.b[0]!==165||this.b[1]!==90)){this.b.shift();if(!this.noise){this.onError(Error('丢弃非 V0.2 数据，检查固件与协议选择'));this.noise=true;}}
+   if(this.b.length>=6&&(this.b[2]!==2||this.b[4]!==SIZE||this.b[5]!==0)){this.b.shift();this.onError(Error('未知协议版本或帧长'));continue;}
+   if(this.b.length===SIZE){
+    let f;try{f=decode(Uint8Array.from(this.b));}catch(e){this.b.shift();this.onError(e);continue;}
+    this.b=[];this.noise=false;this.onFrame(f);
+   }
+  }
+ }
+}
+function feature(weight,map,gains=[1,1,1,1]){
+ if(!Array.isArray(map)||map.length!==4||new Set(map).size!==4||map.some(i=>!Number.isInteger(i)||i<0||i>3))throw Error('四个支点必须分别对应不同 CH');
+ if(!Array.isArray(gains)||gains.length!==4||gains.some(g=>!Number.isFinite(g)||g<=0||g>100))throw Error('增益无效');
+ const v=map.map((ch,i)=>weight[ch]*gains[i]),pos=v.map(v=>Math.max(0,v)),sum=pos.reduce((a,b)=>a+b,0),neg=v.reduce((a,b)=>a+Math.max(0,-b),0);
+ if(sum<1||neg>sum*.2)return null;
+ return [(pos[1]+pos[3]-pos[0]-pos[2])/sum,(pos[0]+pos[1]-pos[2]-pos[3])/sum];
+}
+function solve(a,b){
+ const m=a.map((r,i)=>[...r,b[i]]);
+ for(let j=0;j<3;j++){
+  let pivot=j;for(let i=j+1;i<3;i++)if(Math.abs(m[i][j])>Math.abs(m[pivot][j]))pivot=i;
+  if(Math.abs(m[pivot][j])<1e-8)throw Error('标定点分布不足，请覆盖中心与四个方向');
+  [m[j],m[pivot]]=[m[pivot],m[j]];let k=m[j][j];for(let c=j;c<4;c++)m[j][c]/=k;
+  for(let i=0;i<3;i++)if(i!==j){k=m[i][j];for(let c=j;c<4;c++)m[i][c]-=k*m[j][c];}
+ }return m.map(r=>r[3]);
+}
+function hull(points){
+ const p=points.map(p=>[...p]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ const lower=[],upper=[];for(const a of p){while(lower.length>=2&&cross(lower.at(-2),lower.at(-1),a)<=0)lower.pop();lower.push(a);}
+ for(const a of p.slice().reverse()){while(upper.length>=2&&cross(upper.at(-2),upper.at(-1),a)<=0)upper.pop();upper.push(a);}return lower.slice(0,-1).concat(upper.slice(0,-1));
+}
+function inside(p,poly){if(poly.length<3)return false;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])< -1e-6)return false;}return true;}
+function fit(points){
+ if(points.length<5)throw Error('至少采集 5 个不同位置，每个位置建议至少 3 次');
+ if(points.some(p=>!p.feature?.every(Number.isFinite)||p.feature.length!==2||![p.x,p.y].every(Number.isFinite)||Math.abs(p.x)>67.5||Math.abs(p.y)>62.5))throw Error('标定数据无效');
+ if(new Set(points.map(p=>p.x+','+p.y)).size<5)throw Error('需要 5 个不同的已知坐标');
+ const a=Array.from({length:3},()=>[0,0,0]),bx=[0,0,0],by=[0,0,0];
+ for(const p of points){const r=[1,...p.feature];for(let i=0;i<3;i++){bx[i]+=r[i]*p.x;by[i]+=r[i]*p.y;for(let j=0;j<3;j++)a[i][j]+=r[i]*r[j];}}
+ const x=solve(a,bx),y=solve(a,by),poly=hull(points.map(p=>p.feature));
+ const rmse=Math.sqrt(points.reduce((s,p)=>s+(dot(x,[1,...p.feature])-p.x)**2+(dot(y,[1,...p.feature])-p.y)**2,0)/points.length);
+ return {x,y,hull:poly,rmse,n:points.length};
+}
+function dot(a,b){return a.reduce((s,v,i)=>s+v*b[i],0);}
+function locate(weight,profile,uid){
+ if(!profile||profile.uid!==uid||!profile.confirmed||!profile.fit)return null;
+ const f=feature(weight,profile.map,profile.gains);if(!f||!inside(f,profile.fit.hull))return null;
+ const x=dot(profile.fit.x,[1,...f]),y=dot(profile.fit.y,[1,...f]);
+ return Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=67.5&&Math.abs(y)<=62.5?{x,y}:null;
+}
+function quality(flags){
+ return [!(flags&FLAG.READY)&&'尚未完成归零',flags&FLAG.SATURATED&&'ADC 饱和',flags&FLAG.TIMEOUT&&'长接触/超时，非确定单次冲击',flags&FLAG.SPLIT&&'近邻波形分离候选，需排除余振',flags&FLAG.GAP&&'采样间断',flags&FLAG.DISABLED&&'按键关闭计数',flags&FLAG.UNSTABLE&&'归零期间不稳定'].filter(Boolean).join('；');
+}
+class Receiver{
+ constructor(model,getProfile=()=>null){this.m=model;this.getProfile=getProfile;this.reset();}
+ reset(){this.uid=null;this.boot=null;this.seq=null;this.seen=new Set();this.packetGaps=0;this.lastEvent=null;this.anchor=null;this.status=null;}
+ ingest(f,now=Date.now()){
+  const m=this.m,delta=this.seq===null?1:(f.seq-this.seq)>>>0;
+  if(this.uid===f.uid&&this.boot===f.boot&&delta===0)return false;
+  if(this.uid!==null&&(this.uid!==f.uid||this.boot!==f.boot||delta>=0x80000000)){
+   m.start('UART');this.reset();m.notice='设备重启 / 计数复位 / 身份变化，已开始新会话';
+  }else if(this.seq!==null&&delta>1){this.packetGaps+=delta-1;m.notice='通信丢帧：'+this.packetGaps+'；不补造击打事件';}
+  this.uid=f.uid;this.boot=f.boot;this.seq=f.seq;this.status=f;
+  if(!this.anchor)this.anchor={device:f.timestamp,pc:now};
+  const eventTime=this.anchor.pc+((f.timestamp-this.anchor.device)|0);
+  if(f.type==='telemetry')this.anchor={device:f.timestamp,pc:eventTime};
+  m.receivedAt=now;m.times.push(now);m.times=m.times.filter(t=>now-t<2000);m.count=Math.max(m.count,f.hit);
+  if(f.type==='telemetry')m.current=f;
+  if(f.flags&FLAG.READY){
+   m.series.push({time:eventTime,power:f.power,weight:f.weight});
+   m.series=m.series.filter(v=>now-v.time<20000).sort((a,b)=>a.time-b.time).slice(-4000);
+  }
+  if(f.type!=='event')return true;
+  if(this.seen.has(f.hit))return false;
+  this.seen.add(f.hit);if(this.seen.size>2000)this.seen.delete(this.seen.values().next().value);
+  const profile=this.getProfile(f.uid);
+  const invalid=f.flags&(FLAG.SATURATED|FLAG.GAP|FLAG.TIMEOUT|FLAG.SPLIT|FLAG.DISABLED);
+  const pos=(f.flags&FLAG.READY)&&!invalid?locate(f.weight,profile,f.uid):null;
+  const interval=this.lastEvent===null?null:(f.timestamp-this.lastEvent)>>>0;this.lastEvent=f.timestamp;
+  const notes=[quality(f.flags),pos?'实物标定估算':'位置未标定 / 超出标定范围 / 信号无效',f.eventDrops?'设备累计丢事件 '+f.eventDrops:'',f.sampleGaps?'设备累计采样间断 '+f.sampleGaps:''];
+  m.add({source:'UART',session:m.session,time:eventTime,receivedAt:now,timestamp:f.timestamp,hit:f.hit,x:pos?.x??null,y:pos?.y??null,peak:f.power,adc:f.adc,weight:f.weight,level:f.power<40?'轻击':f.power<100?'中击':'重击',quality:notes.filter(Boolean).join('；'),protocol:2,uid:f.uid,boot:f.boot,seq:f.seq,duration:f.duration,interval,flags:f.flags,calibration:pos?profile.id:null});
+  return true;
+ }
+}
+const api={SIZE,FLAG,crc16,decode,BinaryParser,feature,fit,locate,quality,Receiver};
+if(typeof module!=='undefined')module.exports=api;else root.ArmorWired=api;
+})(typeof window==='undefined'?this:window);
+
+</script><script>
+/* Device-bound calibration. No simulated samples may enter the calibration set. */
+window.ArmorCalibration=class{
+ constructor(){
+  this.prefix=document.documentElement.dataset.qa==='synthetic'?'lql-cal-v02-test-':'lql-cal-v02-';this.uid=null;this.profile=null;this.pending=null;this.validation=null;
+  const el=id=>document.getElementById(id);this.el=el;
+  el('mapping-fields').innerHTML=['左上','右上','左下','右下'].map((label,i)=>'<label>'+label+'<select id="map-'+i+'">'+[0,1,2,3].map(ch=>'<option value="'+ch+'" '+(ch===i?'selected':'')+'>CH'+ch+'</option>').join('')+'</select></label>').join('');
+  el('open-calibration').onclick=()=>{this.render();el('calibration-dialog').showModal();};
+  el('close-calibration').onclick=()=>{this.pending=null;el('calibration-dialog').close();};
+  el('save-mapping').onclick=()=>{
+   try{
+    if(!this.uid)throw Error('先连接 V0.2 有线设备');
+    if(!el('mapping-confirm').checked)throw Error('请先按实物逐路核对，再勾选确认');
+    const map=[0,1,2,3].map(i=>Number(el('map-'+i).value));ArmorWired.feature([1,1,1,1],map);
+    this.profile={uid:this.uid,id:new Date().toISOString(),confirmed:true,map,gains:[1,1,1,1],points:[],fit:null,checks:[]};this.pending=null;this.persist();this.message('通道映射已保存。接下来采集至少 5 个位置。');this.render();
+   }catch(e){this.message(e.message);}
+  };
+  el('capture-calibration').onclick=()=>this.begin('fit');
+  el('check-calibration').onclick=()=>this.begin('check');
+  el('fit-calibration').onclick=()=>{try{
+   if(!this.profile)throw Error('先确认映射');this.profile.fit=ArmorWired.fit(this.profile.points);
+   this.profile.id=new Date().toISOString();this.persist();this.render();this.message('标定已启用。请在未参与拟合的位置独立验证；拟合残差不是实际定位精度。');
+  }catch(e){this.message(e.message);}};
+  el('undo-calibration').onclick=()=>{if(this.profile){this.profile.points.pop();this.profile.fit=null;this.pending=null;this.persist();this.render();}};
+  el('export-calibration').onclick=()=>{
+   if(!this.profile)return;
+   const url=URL.createObjectURL(new Blob([JSON.stringify(this.profile,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='LQL_calibration_'+this.uid+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  el('import-calibration').onchange=async()=>{
+   try{if(!this.uid)throw Error('先连接目标设备');const file=el('import-calibration').files[0];if(!file)return;if(file.size>100000)throw Error('标定文件过大');
+    const p=this.validate(JSON.parse(await file.text()),this.uid);this.profile=p;this.pending=null;this.persist();this.render();this.message('已导入与当前芯片 UID 匹配的标定。');
+   }catch(e){this.message(e.message);}el('import-calibration').value='';
+  };
+ }
+ message(s){this.el('calibration-message').textContent=s;}
+ validate(p,uid){
+  if(p?.uid!==uid||p.confirmed!==true||!Array.isArray(p.points)||p.points.length>100)throw Error('标定文件与设备不匹配或格式错误');
+  ArmorWired.feature([1,1,1,1],p.map,p.gains);
+  if(p.points.some(v=>!Array.isArray(v.feature)||v.feature.length!==2||!v.feature.every(Number.isFinite)||![v.x,v.y].every(Number.isFinite)))throw Error('标定点无效');
+  return {...p,fit:p.fit?ArmorWired.fit(p.points):null,checks:Array.isArray(p.checks)?p.checks.slice(-100):[]};
+ }
+ attach(uid){
+  if(this.uid===uid)return;this.uid=uid;this.profile=null;this.pending=null;this.validation=null;
+  try{const p=JSON.parse(localStorage.getItem(this.prefix+uid)||'null');if(p)this.profile=this.validate(p,uid);}catch{this.message('旧标定不可用，请重新采集。');}
+  [0,1,2,3].forEach(i=>this.el('map-'+i).value=String(this.profile?.map[i]??i));
+  this.el('mapping-confirm').checked=!!this.profile;this.render();
+ }
+ get(uid){return this.uid===uid?this.profile:null;}
+ disconnect(){this.pending=null;}
+ begin(kind){
+  try{
+   if(!this.profile?.confirmed)throw Error('先保存已核对的通道映射');
+   if(!this.live)throw Error('需要正在接收的 V0.2 真实串口数据');
+   if(kind==='check'&&!this.profile.fit)throw Error('先完成标定拟合');
+   const x=Number(this.el('cal-x').value),y=Number(this.el('cal-y').value);
+   if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>47.5||Math.abs(y)>42.7)throw Error('请选择四支点内的已知坐标');
+   this.pending={kind,x,y,samples:[],uid:this.uid};this.message(kind==='fit'?'现在在该位置轻敲 3 次；保持位置与握持方式一致。':'现在在该已知坐标敲击一次，作为独立验证。');
+  }catch(e){this.message(e.message);}
+ }
+ event(e){
+  const p=this.pending;if(!p||e.source!=='UART'||e.protocol!==2||p.uid!==e.uid)return;
+  if(!(e.flags&1)||(e.flags&124)){this.message('这次信号不适合标定：'+e.quality+'。请继续敲击。');return;}
+  const feature=ArmorWired.feature(e.weight,this.profile.map,this.profile.gains);
+  if(!feature){this.message('四路极性或负载不适合定位，请核对传感器接线和归零。');return;}
+  if(p.kind==='check'){
+   const pos=ArmorWired.locate(e.weight,this.profile,this.uid);
+   if(!pos){this.message('验证点超出标定范围，或信号无效；未记录虚构坐标。');this.pending=null;return;}
+   const error=Math.hypot(pos.x-p.x,pos.y-p.y);
+   this.profile.checks.push({time:new Date().toISOString(),x:p.x,y:p.y,estimated:pos,error});this.profile.checks=this.profile.checks.slice(-100);this.persist();
+   this.message('独立验证误差 '+error.toFixed(2)+' mm（单次，不能代表整体精度）');this.pending=null;return;
+  }
+  p.samples.push(feature);this.message('已采集 '+p.samples.length+' / 3 次');
+  if(p.samples.length===3){
+   const f=[0,1].map(i=>p.samples.reduce((s,v)=>s+v[i],0)/3);
+   if(this.profile.points.length>=100){this.pending=null;this.message('最多 100 个标定点');return;}
+   this.profile.points.push({x:p.x,y:p.y,feature:f,samples:p.samples});this.profile.fit=null;this.pending=null;this.persist();this.render();this.message('该位置已记录。改变已知 X/Y 后继续；完成后点击拟合。');
+  }
+ }
+ persist(){try{localStorage.setItem(this.prefix+this.uid,JSON.stringify(this.profile));}catch{this.message('无法保存标定，请导出备份。');}}
+ update(f,online){
+  this.live=!!online&&!!f&&f.protocol===2;
+  if(this.live)this.attach(f.uid);else this.pending=null;
+  this.el('calibration-state').textContent=!this.live?'等待 V0.2 真实设备':this.profile?.fit?'已启用实物标定估算':'位置未标定';
+  this.el('wired-health').textContent=!this.live?'设备状态待接收':(ArmorWired.quality(f.flags)||'采样就绪')+' · 设备丢事件 '+f.eventDrops+' · 采样间断 '+f.sampleGaps;
+ }
+ render(){
+  this.el('calibration-uid').textContent=this.uid||'未连接';
+  this.el('calibration-points').textContent=(this.profile?.points||[]).map((p,i)=>(i+1)+'. X '+p.x+' / Y '+p.y+' mm').join('\n')||'暂无实物标定点';
+  this.el('calibration-fit').textContent=this.profile?.fit?'训练点拟合 RMS '+this.profile.fit.rmse.toFixed(2)+' mm · 请独立验证':'未拟合，真实数据不显示毫米坐标';
+ }
+};
+
+</script><script>
+/* Read-only Web Serial transport. Never sends commands to the STM32 or CAN bus. */
+window.ArmorSerial=class{
+ constructor(onData,onState,onError){this.onData=onData;this.onState=onState;this.onError=onError;this.port=null;this.reader=null;this.task=null;this.closing=false;}
+ async choose(){if(!navigator.serial)throw Error('当前浏览器不支持 Web Serial，请使用 Chrome / Edge 通过 HTTPS 网页或 localhost 打开');return navigator.serial.requestPort();}
+ async open(port,kind,format="binary"){
+  if(this.port)throw Error('请先断开当前连接');
+  await port.open({baudRate:115200,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
+  this.port=port;this.closing=false;this.onState('waiting');this.task=this.read(kind,format);
+ }
+ async read(kind,format){
+  const binary=new ArmorWired.BinaryParser(this.onData,this.onError);const decoder=new TextDecoder(),parser=new ArmorCore.LineParser(this.onData,this.onError);let canBuffer='';
+  try{
+   this.reader=this.port.readable.getReader();
+   while(!this.closing){const {value,done}=await this.reader.read();if(done)break;
+    if(kind==="UART"&&format==="binary"){binary.push(value);continue;}
+    const chunk=decoder.decode(value,{stream:true});
+    if(kind==='UART')parser.push(chunk);
+    else{canBuffer+=chunk;if(canBuffer.length>4096){canBuffer='';this.onError(Error('CAN 接收缓冲区溢出'));}let n;while((n=canBuffer.search(/[\r\n]/))>=0){const line=canBuffer.slice(0,n);canBuffer=canBuffer.slice(n+1);if(!line)continue;try{const f=ArmorCore.decodeCan(line);if(f)this.onData(f);}catch(e){this.onError(e);}}}
+   }
+  }catch(e){if(!this.closing)this.onError(e);}
+  finally{this.reader?.releaseLock();this.reader=null;const p=this.port;this.port=null;try{await p?.close();}catch{}this.onState('offline');}
+ }
+ async close(){this.closing=true;try{await this.reader?.cancel();}catch{}await this.task;this.task=null;this.onState('offline');}
+};
+
+</script><script>
+/* UI controller: all producers feed the same Monitor; renderer never invents real telemetry. */
+'use strict';
+const $=id=>document.getElementById(id),G=window.ARMOR_GEOMETRY,C=window.ArmorCore;
+const colors=['#62d8cd','#78afe6','#b49ce4','#e0b877'];
+const model=new C.Monitor(G.sensors);let sim=new C.Simulator(G.sensors),source='DEMO',paused=false,chartFrozen=false,frozenSeries=[],frozenTime=0,heatMode='history',selected=null,page=0,connection='offline',chosenPort=null,ports=[],switching=false,renderEvents=-1,lastSaveCount=-1,toastTimer;
+const STORE=document.documentElement.dataset.qa==='synthetic'?'lql-armor-v02-test-events':'lql-armor-v02-events';
+const calibration=new window.ArmorCalibration();const wired=new window.ArmorWired.Receiver(model,uid=>{calibration.attach(uid);return calibration.get(uid);});
+let traceMode=false,tracePointer=null,traceStrokes=[],activeStroke=null,traceDirty=false;
+try{$('show-halo').checked=localStorage.getItem('lql-armor-halo')==='on';}catch{}
+$('show-halo').onchange=()=>{try{localStorage.setItem('lql-armor-halo',$('show-halo').checked?'on':'off');}catch{}drawHeat();};
+const fmt=(v,d=1)=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(d):'—';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const time=t=>new Date(t).toLocaleTimeString('zh-CN',{hour12:false,hour:"2-digit",minute:"2-digit",second:"2-digit",fractionalSecondDigits:3});
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3200);}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(model.events));$('storage-note').textContent='本机自动保存 · 最多 2,000 条 · 导出为 UTF-8 CSV';}catch{$('storage-note').textContent='本机存储不可用，请及时导出 CSV';}}
+try{const old=JSON.parse(localStorage.getItem(STORE)||(STORE==='lql-armor-v02-events'?localStorage.getItem('lql-armor-v01-events'):null)||'[]');if(Array.isArray(old))model.events=old.filter(e=>e&&['DEMO','UART','CAN'].includes(e.source)&&Number.isFinite(e.time)&&Number.isInteger(e.hit)&&Number.isFinite(e.session)&&[e.x,e.y,e.peak].every(v=>v===null||Number.isFinite(v))&&Math.abs(e.x||0)<1000&&Math.abs(e.y||0)<1000&&['adc','weight'].every(k=>e[k]===null||Array.isArray(e[k])&&e[k].length===4&&e[k].every(Number.isFinite))).slice(-2000);model.session=Math.max(0,...model.events.map(e=>e.session))+1;}catch{$('storage-note').textContent='旧记录无法读取，当前会话可继续使用';}
+function setAttributes(el,attrs){for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);return el;}
+function svg(tag,attrs){return setAttributes(document.createElementNS('http://www.w3.org/2000/svg',tag),attrs);}
+$('plate-outline').setAttribute('d',G.outline);$('clip-outline').setAttribute('d',G.outline);
+for(const d of G.details||[])$('plate-details').append(svg('path',{d,fill:'none',stroke:'#5e7889','stroke-width':.22,opacity:.7}));
+G.sensors.forEach((s,i)=>{
+ const group=svg('g',{transform:`translate(${s.x},${-s.y})`});
+ group.append(svg('rect',{x:-4,y:-4,width:8,height:8,rx:1,fill:'#122e39',stroke:colors[i],'stroke-width':.35}));
+ group.append(svg('circle',{r:1.1,fill:colors[i]}));
+ const t=svg('text',{x:s.x<0?-7:7,y:-6,'text-anchor':s.x<0?'end':'start',style:`fill:${colors[i]};font-size:4px`});t.textContent=`S${i+1} / CH${i}`;group.append(t);$('sensor-layer').append(group);
+ $('sensor-values').insertAdjacentHTML('beforeend',`<div class="sensor-row" style="--channel:${colors[i]}"><div class="sensor-row-top"><i></i><span>CH${i} · ${esc(s.label)}</span><b id="weight-${i}">0.0</b></div><div class="sensor-meta"><span>PA${i} / OUT${i+1}</span><span id="adc-${i}">ADC 2048</span></div><div class="sensor-bar"><i id="bar-${i}" style="width:0"></i></div></div>`);
+});
+for(let x=-60;x<=60;x+=20){const t=svg('text',{x,y:74,'text-anchor':'middle'});t.textContent=x;$('map-ticks').append(t);}
+$('model-dimensions').textContent=`${G.width.toFixed(1)} × ${G.height.toFixed(1)} mm`;
+const minX=Math.min(...G.sensors.map(s=>s.x)),maxX=Math.max(...G.sensors.map(s=>s.x)),minY=Math.min(...G.sensors.map(s=>s.y)),maxY=Math.max(...G.sensors.map(s=>s.y));
+for(const [id,min,max] of [['target-x',minX,maxX],['target-y',minY,maxY]])setAttributes($(id),{min,max});
+$('model-info').innerHTML=`<h3>真实几何来源</h3><p>${esc(G.description)}</p><p>面板外廓 ${fmt(G.width)} × ${fmt(G.height)} mm；此图采用装配后的板面投影，而非任意矩形。传感器标记采用应变桥的几何中心，不代表经过标定的应力作用中心。</p><h3>坐标系与正反面</h3><p>${esc(G.coordinateNote)}</p><h3>四个几何支点（mm）</h3><table><tr><th>位置</th><th>X</th><th>Y</th><th>DEMO 通道</th></tr>${G.sensors.map((s,i)=>`<tr><td>${esc(s.label)}</td><td>${fmt(s.x,3)}</td><td>${fmt(s.y,3)}</td><td>ADC[${i}]</td></tr>`).join('')}</table><h3>位置估算与限制</h3><p>DEMO：将正向 Weight 作为权重，计算四个支点的加权重心。结果限于支点凸包，无法准确定位悬臂边缘。热区半径和颜色表示相对峰值，不代表真实接触面积或温度。</p><p>ADC[0..3] → PA0..3 → OUT1..4 → U11 / U19 / U16 / U21 → U15 / U18 / U14 / U20。线束到四个物理支点的对应关系尚未确认，V0.2 须在实物标定窗口核对映射并采集位置后才输出毫米估算。原始 Fx / Fy 保留在内部数据中，不作为坐标。</p><p>参见 本窗口的几何说明和交付包内资料核对文档</p>`;
+$('geometry-info').onclick=()=>$('model-dialog').showModal();$('close-model').onclick=()=>$('model-dialog').close();
+const transport=new window.ArmorSerial(f=>{try{if(source==='UART'){if(f.protocol===2){const previous=model.lastHit;wired.ingest(f);calibration.update(f,true);if(model.lastHit!==previous)calibration.event(model.lastHit);}else model.ingest(f);}else if(source==='CAN')model.ingestCount(f);connection='online';$('connection-message').textContent='';}catch(e){onError(e);}},state=>{connection=state;renderControls();},onError);
+function onError(e){model.invalid++;$('connection-message').textContent=`接收异常：${e.message}`;}
+function renderControls(){
+ const profile=calibration.get(wired.uid);const demo=source==='DEMO',real=source==='UART'||source==='CAN',open=!!transport.port;
+ $('source-badge').textContent=demo?'● DEMO / SIMULATED':source==='OFFLINE'?'○ OFFLINE':`${connection==='online'?'●':'○'} ${source} / REAL ${connection==='online'?'DATA':'· 等待设备'}`;
+ $('source-badge').className='badge '+(demo?'demo':connection==='online'?'real':'offline');
+ $('mode-banner').classList.toggle('offline',!demo&&connection!=='online');
+ $('mode-banner').querySelector('b').textContent=demo?(paused?'模拟演示已暂停':'模拟演示正在运行'):source==='OFFLINE'?'设备离线 · 历史可查看':connection==='online'?(source==='CAN'?'CAN 计数数据接收中':'串口遥测接收中'):open?'端口已打开 · 尚无有效数据':'设备离线 · 未建立连接';
+ $('mode-banner').querySelectorAll('span')[1].textContent=demo?'数据由本机生成 · 未连接真实设备':source==='CAN'?'当前固件只提供击打计数 · 无力值和位置':source==='UART'?'V0.2：独立击打事件 / 采样峰值 · 定位需实物标定':'当前值已清除 · 历史数据保留来源';
+ $('pause-demo').hidden=!demo;$('pause-demo').textContent=paused?'恢复模拟':'暂停模拟';
+ $('demo-panel').hidden=!demo;$('auto-hit').disabled=!demo||paused||traceMode;$('manual-hit').disabled=!demo||paused||traceMode||!!sim.pulse;
+ $('demo-mode').disabled=!demo||paused; $('trace-toolbar').hidden=!traceMode;
+ $('armor-map').classList.toggle('drawing-mode',demo&&traceMode&&!paused);
+ $('ports').disabled=!real||open||switching;$('choose-port').disabled=!real||open||switching;$('connect').disabled=!real||open||!chosenPort||switching;$('disconnect').disabled=!open||switching;
+ $('uart-format').disabled=open||switching||source!=='UART';
+ $('device-state').textContent=demo?'DEMO':connection==='online'?'ONLINE':open?'WAITING':'OFFLINE';
+ $('device-note').textContent=demo?'真实数据需 V0.2 固件和 USB 转 TTL；此处为模拟。':source==='CAN'?'仅支持预先配置好的 SLCAN 串口适配器，115200bps。本软件被动接收，不发送总线配置命令。':'V0.2 使用 USB 转 TTL：板 TXD → 适配器 RX，GND 共地。板上 USB-C 仅供电。';
+ document.querySelectorAll('.sensor-row-top>span').forEach((el,i)=>el.textContent='CH'+i+' · '+(demo?G.sensors[i].label+' (模拟)':source==='UART'&&profile?.confirmed?G.sensors[profile.map.indexOf(i)].label:'位置待核对'));
+ $('sensor-layer').querySelectorAll('text').forEach((el,i)=>el.textContent='S'+(i+1)+' / '+(demo?'CH'+i:source==='UART'&&profile?.confirmed?'CH'+profile.map[i]:'待映射'));
+ $('session-label').textContent=`SESSION ${String(model.session).padStart(3,'0')} · ${source}`;
+}
+async function refreshPorts(){if(!navigator.serial)return;ports=await navigator.serial.getPorts();$('ports').replaceChildren(new Option('选择串口…',''));ports.forEach((p,i)=>{const info=p.getInfo();$('ports').add(new Option(`端口 ${i+1}${info.usbVendorId?' · USB '+info.usbVendorId.toString(16).toUpperCase():''}`,String(i)));});const i=ports.indexOf(chosenPort);$('ports').value=i<0?'':String(i);}
+$('ports').onchange=()=>{chosenPort=$('ports').value===''?null:ports[Number($('ports').value)];renderControls();};
+$('choose-port').onclick=async()=>{try{chosenPort=await transport.choose();await refreshPorts();$('connection-message').textContent='串口已选择，尚未打开';}catch(e){$('connection-message').textContent=e.name==='NotFoundError'?'已取消选择串口':e.message;}renderControls();};
+$('connect').onclick=async()=>{switching=true;renderControls();try{model.start(source);wired.reset();selected=null;renderEvents=-1;await transport.open(chosenPort,source,$('uart-format').value);}catch(e){$('connection-message').textContent='连接失败：'+e.message;connection='offline';}finally{switching=false;renderControls();}};
+$('disconnect').onclick=async()=>{await transport.close();calibration.disconnect();model.current=null;model.times=[];renderControls();toast('设备已断开，历史记录已保留');};
+$('source').onchange=async()=>{endTrace();traceStrokes=[];traceDirty=true;switching=true;$('source').disabled=true;await transport.close();source=$('source').value;model.start(source);wired.reset();calibration.disconnect();sim=new C.Simulator(G.sensors);sim.auto=$('auto-hit').checked&&!traceMode;paused=false;chartFrozen=false;selected=null;page=0;renderEvents=-1;connection='offline';$('connection-message').textContent='';$('pause-chart').textContent='冻结曲线';try{await refreshPorts();}catch(e){$('connection-message').textContent=e.message;}switching=false;$('source').disabled=false;renderControls();renderAll();};
+if(navigator.serial)navigator.serial.addEventListener('disconnect',e=>{if(e.target!==transport.port&&e.port!==transport.port)return;transport.close();model.current=null;connection='offline';renderControls();});
+$('pause-demo').onclick=()=>{endTrace();paused=!paused;renderControls();};
+$('auto-hit').onchange=()=>{sim.auto=$('auto-hit').checked;sim.next=sim.time+1400;};
+$('strength').oninput=()=>{$('strength-value').value=$('strength').value;};
+function target(){let x=Number($('target-x').value),y=Number($('target-y').value);if(!Number.isFinite(x)||!Number.isFinite(y))return null;const ox=x,oy=y;x=Math.max(minX,Math.min(maxX,x));y=Math.max(minY,Math.min(maxY,y));$('target-x').value=fmt(x,1);$('target-y').value=fmt(y,1);if(x!==ox||y!==oy)toast('位置已限制在四个支点的有效模拟区域');return{x,y};}
+$('manual-hit').onclick=()=>{const p=target();if(!p)return;if(sim.strike(p.x,p.y,Number($('strength').value))){selected=null;$('manual-hit').disabled=true;}};
+$('armor-map').onclick=e=>{if(source!=='DEMO'||paused||traceMode)return;const pt=$('armor-map').createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform($('armor-map').getScreenCTM().inverse());$('target-x').value=fmt(p.x);$('target-y').value=fmt(-p.y);target();$('target-note').textContent='已选择模拟位置，点击“触发一次击打”。';drawHeat();};
+function endTrace(){
+ const id=tracePointer;tracePointer=null;activeStroke=null;sim.endContact();
+ if(id!==null&&$('armor-map').hasPointerCapture(id))$('armor-map').releasePointerCapture(id);
+}
+function appendTrace(p){
+ if(!activeStroke){activeStroke=[];traceStrokes.push(activeStroke);if(traceStrokes.length>24)traceStrokes.shift();}
+ const previous=activeStroke.at(-1);
+ if(!previous||Math.hypot(previous.x-p.x,previous.y-p.y)>.2){activeStroke.push(p);if(activeStroke.length>1500)activeStroke.shift();traceDirty=true;}
+ $('last-x').textContent=fmt(p.x);$('last-y').textContent=fmt(p.y);$('position-label').textContent='DEMO 划线 · 估算坐标';
+}
+function drawTraces(){
+ $('trace-layer').replaceChildren();
+ for(const stroke of traceStrokes){if(stroke.length>1)$('trace-layer').append(svg('polyline',{points:stroke.map(p=>`${p.x},${-p.y}`).join(' '),fill:'none',stroke:'#80e7dc','stroke-width':.6,'stroke-linecap':'round','stroke-linejoin':'round'}));else if(stroke.length)$('trace-layer').append(svg('circle',{cx:stroke[0].x,cy:-stroke[0].y,r:.4,fill:'#80e7dc'}));}
+ $('trace-status').textContent=`${traceStrokes.length} 笔 · ${traceStrokes.reduce((n,s)=>n+s.length,0)} 个轨迹点`;
+ traceDirty=false;
+}
+function contactPosition(e){
+ const pt=$('armor-map').createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform($('armor-map').getScreenCTM().inverse());
+ if(p.x<minX||p.x>maxX||-p.y<minY||-p.y>maxY)return null;
+ return{x:p.x,y:-p.y};
+}
+$('demo-mode').onchange=()=>{
+ endTrace();traceMode=$('demo-mode').value==='trace';sim.pulse=null;model.window=[];sim.auto=$('auto-hit').checked&&!traceMode;
+ sim.next=sim.time+1400;selected=null;
+ $('map-hint').textContent=traceMode?'DEMO · 支点内按住拖动；抬起断笔':'点击板面选点 · 再触发模拟击打';
+ $('target-note').textContent=traceMode?'鼠标/触摸拖动模拟连续接触。轨迹仅当前会话保留，不计击打、不写入受击 CSV；真实划线尚未接入。':'模拟负载分布仅用于界面演示。';
+ drawHeat();renderControls();
+};
+$('clear-traces').onclick=()=>{endTrace();traceStrokes=[];traceDirty=true;drawTraces();drawHeat();};
+$('armor-map').addEventListener('pointerdown',e=>{
+ if(source!=='DEMO'||paused||!traceMode||e.button!==0||tracePointer!==null)return;
+ const p=contactPosition(e);if(!p)return;e.preventDefault();selected=null;tracePointer=e.pointerId;activeStroke=null;
+ $('armor-map').setPointerCapture(e.pointerId);sim.setContact(p.x,p.y,Number($('strength').value));appendTrace(p);
+});
+$('armor-map').addEventListener('pointermove',e=>{
+ if(e.pointerId!==tracePointer)return;const p=contactPosition(e);
+ if(!p){sim.endContact();activeStroke=null;return;}
+ sim.setContact(p.x,p.y,Number($('strength').value));appendTrace(p);$('target-x').value=fmt(p.x);$('target-y').value=fmt(p.y);
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])$('armor-map').addEventListener(event,e=>{if(e.pointerId===tracePointer){const p=event==='pointerup'?contactPosition(e):null;if(p&&activeStroke&&sim.contact)appendTrace(p);endTrace();}});
+window.addEventListener('blur',endTrace);document.addEventListener('visibilitychange',()=>{if(document.hidden)endTrace();});
+$('pause-chart').onclick=()=>{chartFrozen=!chartFrozen;if(chartFrozen){frozenSeries=[...model.series];frozenTime=Date.now();}$('pause-chart').textContent=chartFrozen?'继续曲线':'冻结曲线';};
+$('clear-chart').onclick=()=>{model.series=[];frozenSeries=[];toast('曲线已清空，历史记录保留');};
+$('heat-history').onclick=()=>{heatMode='history';selected=null;drawHeat();};$('heat-latest').onclick=()=>{heatMode='latest';selected=null;drawHeat();};
+$('history-source').onchange=()=>{page=0;renderEvents=-1;renderHistory();};
+$('prev-page').onclick=()=>{page--;renderHistory();};$('next-page').onclick=()=>{page++;renderHistory();};
+$('clear-history').onclick=()=>$('clear-dialog').showModal();$('cancel-clear').onclick=()=>$('clear-dialog').close();
+$('confirm-clear').onclick=()=>{model.clearEvents();selected=null;page=0;save();renderEvents=-1;renderAll();$('clear-dialog').close();toast('历史记录及热区已清空；击打计数保留');};
+$('export-csv').onclick=()=>{const list=filteredEvents();if(!list.length){toast('当前筛选没有可导出的记录');return;}const blob=new Blob([C.csv(list)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`LQL_Armor_${$('history-source').value}_${new Date().toISOString().replace(/[:.]/g,'-')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);toast(`已导出 ${list.length} 条记录，来源已写入 CSV`);};
+function filteredEvents(){return model.events.filter(e=>$('history-source').value==='ALL'||e.source===$('history-source').value);}
+function renderHistory(){const events=filteredEvents().slice().reverse(),pages=Math.max(1,Math.ceil(events.length/8));page=Math.max(0,Math.min(pages-1,page));$('history-count').textContent=model.events.length;$('nav-count').textContent=model.events.length;$('page-label').textContent=`${page+1} / ${pages}`;$('prev-page').disabled=page===0;$('next-page').disabled=page>=pages-1;
+ $('history-body').innerHTML=events.slice(page*8,page*8+8).map((e,i)=>`<tr class="${selected===e?'selected-row':''}" title="${esc(e.quality)}"><td>${time(e.time)}<small>${e.source} · S${e.session}</small></td><td>#${String(e.hit).padStart(4,'0')}</td><td>${fmt(e.x)} / ${fmt(e.y)}</td><td>${fmt(e.peak)}</td><td>${e.weight?e.weight.map(v=>fmt(v)).join(' / '):'— / — / — / —'}</td><td>${fmt(e.interval,0)} / ${fmt(e.duration,0)}</td><td><span class="level ${e.peak>=100?'high':e.peak>=40?'medium':''}">${esc(e.level)}</span></td><td><button data-event="${i}" ${e.x===null?'disabled':''}>查看位置</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">暂无受击记录 · 触发一次模拟击打以开始</td></tr>';
+ $('history-body').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=events[page*8+Number(b.dataset.event)];drawHeat();renderHistory();$('plate-outline').scrollIntoView({behavior:'smooth',block:'center'});});renderEvents=model.revision;
+}
+function drawHeat(){
+ $('heat-history').classList.toggle('active',heatMode==='history'&&!selected);$('heat-latest').classList.toggle('active',heatMode==='latest'&&!selected);
+ const list=selected?[selected]:heatMode==='latest'?(model.lastHit?[model.lastHit]:[]):model.events.filter(e=>e.source===source&&e.session===model.session).slice(-300);
+ $('heat-layer').replaceChildren();for(const e of list){if(e.x===null)continue;const type=e.peak>=100?'high':e.peak>=40?'mid':'low';if($('show-halo').checked)$('heat-layer').append(svg('circle',{'class':'impact-glow',cx:e.x,cy:-e.y,r:7+Math.max(0,e.peak)*.07,fill:`url(#heat-${type})`,opacity:(heatMode==='history'&&!selected) ? .8 : 1}));$('heat-layer').append(svg('circle',{cx:e.x,cy:-e.y,'class':'impact-point',r:.65,fill:type==='high'?'#ff7969':type==='mid'?'#ffab4a':'#ffe170',opacity:.95}));}
+ const e=selected||model.lastHit;$('selection-layer').replaceChildren();if(e?.x!==null&&e?.x!==undefined){$('selection-layer').append(svg('circle',{cx:e.x,cy:-e.y,r:3.2,fill:'none',stroke:'#ffe0a1','stroke-width':.3}));$('selection-layer').append(svg('path',{d:`M${e.x-5} ${-e.y}h3 M${e.x+2} ${-e.y}h3 M${e.x} ${-e.y-5}v3 M${e.x} ${-e.y+2}v3`,stroke:'#ffe0a1','stroke-width':.25}));}
+ $('last-x').textContent=fmt(e?.x);$('last-y').textContent=fmt(e?.y);$('position-label').textContent=selected?`${e.source} · #${e.hit} 历史估算`:'最近受击 · 估算坐标';
+}
+function drawChart(){
+ const canvas=$('waveform'),rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=rect.width,h=rect.height;if(!w||!h)return;
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
+ const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ const mode=$('curve-mode').value,series=chartFrozen?frozenSeries:model.series,now=chartFrozen?frozenTime:paused&&source==='DEMO'?(model.series.at(-1)?.time??Date.now()):Date.now();
+ const data=series.filter(s=>now-s.time<=20000),values=data.flatMap(s=>mode==='total'?[s.power]:s.weight),low=Math.min(0,...values),max=Math.max(50,...values),top=Math.ceil(max/25)*25,bottom=Math.floor(low/25)*25,left=43,right=w-17,upper=16,lower=h-26;
+ const px=t=>right-(now-t)/20000*(right-left),py=v=>lower-(v-bottom)/(top-bottom||1)*(lower-upper);
+ c.font='9px Consolas,monospace';c.lineWidth=1;
+ for(let i=0;i<=4;i++){const v=bottom+(top-bottom)*i/4,y=py(v);c.strokeStyle='#263541';c.beginPath();c.moveTo(left,y);c.lineTo(right,y);c.stroke();c.fillStyle='#6f8a9c';c.fillText(v.toFixed(0),7,y+3);}
+ for(let i=0;i<=4;i++){const x=left+(right-left)*i/4;c.fillStyle='#5f7c8e';c.fillText(i===4?'现在':`−${20-i*5}s`,x-7,h-7);}
+ const cols=mode==='total'?['#5ddbd0']:colors;
+ cols.forEach((col,i)=>{if(!data.length)return;c.strokeStyle=col;c.lineWidth=1.7;c.beginPath();let prev=null;data.forEach(s=>{const x=px(s.time),y=py(mode==='total'?s.power:s.weight[i]);if(prev===null||s.time-prev>250)c.moveTo(x,y);else c.lineTo(x,y);prev=s.time;});c.stroke();if(mode==='total'&&data.length>1){const gradient=c.createLinearGradient(0,upper,0,lower);gradient.addColorStop(0,'#5ddbd025');gradient.addColorStop(1,'#5ddbd000');c.lineTo(px(data.at(-1).time),py(0));c.lineTo(px(data[0].time),py(0));c.closePath();c.fillStyle=gradient;c.fill();}});
+ for(const e of model.events.filter(e=>e.source===source&&e.session===model.session&&e.time<=now&&now-e.time<20000)){const x=px(e.time);c.fillStyle='#f7c574';c.beginPath();c.moveTo(x-3,upper-7);c.lineTo(x+3,upper-7);c.lineTo(x,upper-2);c.fill();}
+ $('chart-legend').innerHTML=(mode==='total'?'<span class="cyan">● Power</span>':colors.map((col,i)=>`<span style="color:${col}">● CH${i}</span>`).join(''))+'<span>相对量 · 最近 20 秒（V0.2：遥测＋事件峰值）</span><span>'+ (chartFrozen?'FROZEN':source==='OFFLINE'?'OFFLINE':'LIVE')+'</span>';
+ $('chart-peak').textContent=`可视窗口峰值 ${data.length?fmt(Math.max(...values)):'—'}`;
+}
+function renderAll(){
+ const now=Date.now(),demo=source==='DEMO';if(!demo&&transport.port&&now-model.receivedAt>3000&&connection==='online'){connection='waiting';$('connection-message').textContent='超过 3 秒没有有效数据，设备已离线 / 数据超时';}
+ const live=demo||connection==='online'&&now-model.receivedAt<3000,f=live?model.current:null;
+ calibration.update(source==='UART'?wired.status:null,live&&source==='UART');
+ $('wired-event-info').textContent=model.lastHit?.protocol===2?'#'+model.lastHit.hit+' · 峰值时刻 '+model.lastHit.timestamp+' ms · 间隔 '+fmt(model.lastHit.interval,0)+' ms · 持续 '+model.lastHit.duration+' ms':'等待独立击打事件';
+ $('wired-quality').textContent=model.lastHit?.protocol===2?model.lastHit.quality:'';
+ $('clock').textContent=time(now);$('hit-count').textContent=source==='OFFLINE'?'—':model.count;$('current-power').textContent=fmt(f?.power);$('last-peak').textContent=fmt(model.lastHit?.peak);$('max-peak').textContent=fmt(model.events.filter(e=>e.source===source&&e.peak!==null).reduce((m,e)=>m===null?e.peak:Math.max(m,e.peak),null));$('last-time').textContent=model.lastHit?time(model.lastHit.time)+' · '+model.lastHit.level:'等待首次击打';
+ $('sample-rate').textContent=demo?'50 Hz · 模拟':source==='CAN'?'— · 仅计数':f?.sampleRate?f.sampleRate+' Hz · 上报':'— · 未上报';
+ $('rx-status').textContent=demo?(paused?'模拟暂停':'本机模拟'):live?'有效帧接收中':transport.port?'等待 / 数据超时':'离线';$('receive-rate').textContent=`接收 ${paused?0:Math.round(model.rate(now))} 帧/s${demo?' · 模拟':''}`;$('invalid-frames').textContent=model.invalid;
+ for(let i=0;i<4;i++){$('weight-'+i).textContent=fmt(f?.weight[i]);$('adc-'+i).textContent='ADC '+(f?.adc[i]??'—');$('bar-'+i).style.width=Math.min(100,Math.max(0,(f?.weight[i]??0)/100*100))+'%';}
+ if(model.notice){$('connection-message').textContent=model.notice;model.notice='';}
+ if(renderEvents!==model.revision){renderHistory();drawHeat();save();}
+ renderControls();drawChart();if(traceDirty)drawTraces();
+}
+model.ingest(sim.step(),Date.now(),true);renderHistory();drawHeat();renderControls();renderAll();
+setInterval(()=>{if(source==='DEMO'&&!paused&&!switching){const frame=sim.step();model.ingest(frame,Date.now(),true);if(tracePointer!==null&&sim.contact){const p=C.estimate(frame.weight,G.sensors);if(p)appendTrace(p);}}},20);
+setInterval(renderAll,100);window.addEventListener('pagehide',save);window.addEventListener('resize',drawChart);
+
+</script>
+<script>
+document.getElementById('web-help').onclick=()=>document.getElementById('web-help-dialog').showModal();
+document.getElementById('close-web-help').onclick=()=>document.getElementById('web-help-dialog').close();
+</script></body></html>
