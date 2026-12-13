@@ -25,6 +25,14 @@
 
 #reset-count{font-size:12px;padding:2px 9px;color:#75e2d6;line-height:16px}
 
+#targets{position:relative;display:grid;grid-template-columns:repeat(3,0);grid-template-rows:repeat(3,0);justify-content:space-between;align-content:space-between;gap:0;width:min(68%,180px);aspect-ratio:3/4;border:2px solid #739aa8;margin:38px auto 34px}
+#targets.wide{width:min(68%,260px);aspect-ratio:4/3}
+#targets button{width:80px;height:38px;font-size:12px;transform:translate(-50%,-50%);background-color:#1d3140}
+#targets button.next{background:#583f1d}
+#targets button.armed{background:#ffbe46}
+#rect-dir{width:auto;max-width:100%}
+@media(max-width:480px){#targets,#targets.wide{width:72%}#targets button{width:63px;font-size:11px;line-height:14px}}
+
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzEwMjQyYiIvPjxwYXRoIGQ9Ik0xMSA4djI1aDIwdi03SDE4Vjh6IiBmaWxsPSIjNWRkYmQwIi8+PC9zdmc+DQo=" type="image/svg+xml"></head>
 <body>
 <aside class="rail"><a class="brand" href="#"><span class="brand-icon">L</span><span>LQL<span class="brand-small">ENGINEERING LAB</span></span></a><div class="rail-label">WORKSPACE / 工作台</div><a class="nav active" href="#monitor"><span>◈</span> 实时监测 <i>01</i></a><a class="nav" href="#history"><span>▤</span> 受击记录 <i id="nav-count">0</i></a><button class="nav" id="geometry-info"><span>⌖</span> 模型与坐标</button><button class="nav" id="web-help"><span>▧</span> 使用说明</button><div class="rail-bottom"><div class="hardware-icon">▱</div><b>HANDHELD ARMOR</b><p>STM32 · 四通道应变采集</p><span class="tag">V0.2 / WEB</span><hr><p>所有受力显示均为相对量<br>未经力值标定</p></div></aside>
@@ -64,8 +72,8 @@
 <label class="switch"><input type="checkbox" id="mapping-confirm">我已按实物核对通道对应关系</label>
 <p><button id="save-mapping">保存映射并重建标定</button></p>
 <section id="nine"><b>九宫格引导</b>　<button id="paper">打印定位纸</button>
-<p>正面朝自己。相邻点横纵间距 4 cm。每点只敲一次，不限时。点击格子可重采。</p>
-<div id="targets"></div><h3 id="guide"></h3>
+<p>正面朝自己，按中间长方形的四角、四边中点和中心敲击。每点只敲一次，不限时。点击格子可重采。</p>
+<label>中间框方向 <select id="rect-dir"><option value="v">竖向 · 宽 6 × 高 8 cm</option><option value="h">横向 · 宽 8 × 高 6 cm</option></select></label><div id="targets"></div><h3 id="guide"></h3>
 <button class="primary" id="arm"></button>
 <p role="status" id="hint"></p></section>
 <details id="manual"><summary>手动坐标标定与独立验证</summary>
@@ -302,14 +310,25 @@ window.ArmorCalibration=class{
   this.prefix=document.documentElement.dataset.qa==='synthetic'?'lql-cal-v02-test-':'lql-cal-v02-';this.uid=null;this.profile=null;this.pending=null;this.validation=null;
   const el=id=>document.getElementById(id);this.el=el;
   el('mapping-fields').innerHTML=['左上','右上','左下','右下'].map((label,i)=>'<label>'+label+'<select id="map-'+i+'">'+[0,1,2,3].map(ch=>'<option value="'+ch+'" '+(ch===i?'selected':'')+'>CH'+ch+'</option>').join('')+'</select></label>').join('');
-  this.grid=[[0,0,'中心'],[-40,40,'左上'],[0,40,'上中'],[40,40,'右上'],[-40,0,'左中'],[40,0,'右中'],[-40,-40,'左下'],[0,-40,'下中'],[40,-40,'右下']];
+  const orient=()=>{
+   const wide=el('rect-dir').value==='h',x=wide?40:30,y=wide?30:40;
+   this.grid=[[0,0,'中心'],[-x,y,'左上角'],[0,y,'上边中点'],[x,y,'右上角'],[-x,0,'左边中点'],[x,0,'右边中点'],[-x,-y,'左下角'],[0,-y,'下边中点'],[x,-y,'右下角']];
+   el('targets').className=wide?'wide':'tall';
+  };
+  orient();
+  el('rect-dir').onchange=()=>{
+   if((this.pending||Object.keys(this.draft).length)&&!confirm('切换方向会清空本轮未启用的九点进度，继续吗？')){
+    el('rect-dir').value=this.grid[1][0]===-40?'h':'v';return;
+   }
+   this.pending=null;orient();this.resetGrid();this.drawGrid();
+  };
   this.resetGrid();
   el('manual').ontoggle=()=>{if(el('manual').open||this.pending?.kind!=='grid')this.pending=null;this.drawGrid();};
   el('calibration-dialog').addEventListener('close',()=>{this.pending=null;this.drawGrid();});
   el('paper').onclick=()=>{
    const w=window.open('','_blank');
    if(!w)return this.note('请允许打开打印窗口');
-   w.document.write('<!doctype html><meta charset="utf-8"><title>九宫格定位纸</title><style>@page{size:A4;margin:15mm}body{text-align:center;font:14px sans-serif}</style><h2>装甲板正面 · 上 ↑</h2><p>按实际大小 100% 打印，关闭适应页面。量相邻十字中心应为 40 mm。外框仅用于对齐板面中心。</p><svg width="135mm" height="125mm" viewBox="-67.5 -62.5 135 125"><rect x="-67.3" y="-62.3" width="134.6" height="124.6" fill="none" stroke="black" stroke-width=".3" stroke-dasharray="2 1"/>'+this.grid.map(([x,y],i)=>'<g transform="translate('+x+' '+(-y)+')"><circle r="5" fill="none" stroke="black" stroke-width=".25"/><path d="M-3 0H3 M0 -3V3" stroke="black" stroke-width=".4"/><text y="10" text-anchor="middle" font-size="4">'+(i+1)+'</text></g>').join('')+'</svg>');
+   w.document.write('<!doctype html><meta charset="utf-8"><title>九宫格定位纸</title><style>@page{size:A4;margin:15mm}body{text-align:center;font:14px sans-serif}</style><h2>装甲板正面 · 上 ↑</h2><p>按实际大小 100% 打印，关闭适应页面。实线框应为 60 × 80 mm（可横放）。外框仅用于对齐板面中心。</p><svg width="135mm" height="125mm" viewBox="-67.5 -62.5 135 125"><rect x="-67.3" y="-62.3" width="134.6" height="124.6" fill="none" stroke="black" stroke-width=".3" stroke-dasharray="2 1"/><rect x="'+this.grid[1][0]+'" y="'+(-this.grid[1][1])+'" width="'+(2*this.grid[3][0])+'" height="'+(2*this.grid[3][1])+'" fill="none" stroke="black" stroke-width=".3"/>'+this.grid.map(([x,y],i)=>'<g transform="translate('+x+' '+(-y)+')"><circle r="5" fill="none" stroke="black" stroke-width=".25"/><path d="M-3 0H3 M0 -3V3" stroke="black" stroke-width=".4"/><text y="10" text-anchor="middle" font-size="4">'+(i+1)+'</text></g>').join('')+'</svg>');
    w.document.close();w.print();
   };
   el('arm').onclick=()=>{
@@ -366,7 +385,7 @@ window.ArmorCalibration=class{
    return b;
   }));
   const t=this.grid[this.target];
-  el('guide').textContent=n+' / 9 已采集 · '+(t?(ready?'请敲':'下一点')+' '+(this.target+1)+' '+t[2]+'（'+[t[0]?(t[0]<0?'左':'右')+' 4 cm':'',t[1]?(t[1]>0?'上':'下')+' 4 cm':''].filter(Boolean).join('，').replace(/^$/,'板面中心')+'）':'九点已齐');
+  el('guide').textContent=n+' / 9 已采集 · '+(t?(ready?'请敲':'下一点')+' '+(this.target+1)+' '+t[2]+'（'+[t[0]?(t[0]<0?'左':'右')+' '+Math.abs(t[0])/10+' cm':'',t[1]?(t[1]>0?'上':'下')+' '+Math.abs(t[1])/10+' cm':''].filter(Boolean).join('，').replace(/^$/,'板面中心')+'）':'九点已齐');
   el('arm').textContent=ready?'暂停采集':t?'开始采集此点':'拟合并启用九点定位';
  }
  message(s){this.el('calibration-message').textContent=s;}
