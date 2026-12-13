@@ -39,6 +39,8 @@
 #power-scale[hidden]{display:none}
 #heat-density.active{color:#ffda89}
 
+#hit-feedback{padding:8px 14px;background:#30281c;color:#ffe0a1;font-size:12px;line-height:1.5}
+
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzEwMjQyYiIvPjxwYXRoIGQ9Ik0xMSA4djI1aDIwdi03SDE4Vjh6IiBmaWxsPSIjNWRkYmQwIi8+PC9zdmc+DQo=" type="image/svg+xml"></head>
 <body>
 <aside class="rail"><a class="brand" href="#"><span class="brand-icon">L</span><span>LQL<span class="brand-small">ENGINEERING LAB</span></span></a><div class="rail-label">WORKSPACE / 工作台</div><a class="nav active" href="#monitor"><span>◈</span> 实时监测 <i>01</i></a><a class="nav" href="#history"><span>▤</span> 受击记录 <i id="nav-count">0</i></a><button class="nav" id="geometry-info"><span>⌖</span> 模型与坐标</button><button class="nav" id="web-help"><span>▧</span> 使用说明</button><div class="rail-bottom"><div class="hardware-icon">▱</div><b>HANDHELD ARMOR</b><p>STM32 · 四通道应变采集</p><span class="tag">V0.2 / WEB</span><hr><p>所有受力显示均为相对量<br>未经力值标定</p></div></aside>
@@ -57,7 +59,7 @@
 <div class="board-meta"><span>FRONT PROJECTION <i>正面投影</i></span><span id="model-dimensions">STEP GEOMETRY</span></div>
 <div class="board-stage"><svg id="armor-map" viewBox="-90 -80 180 160" role="img" aria-label="STEP 装甲板真实轮廓及四个传感器，点击板面设置模拟位置"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="#25323f" stroke-width=".15"/></pattern><linearGradient id="plate-fill" x2="0" y2="1"><stop stop-color="#263440"/><stop offset="1" stop-color="#17222d"/></linearGradient><radialGradient id="heat-low"><stop stop-color="#ffe170" stop-opacity=".8"/><stop offset=".4" stop-color="#e5c65b" stop-opacity=".35"/><stop offset="1" stop-color="#ffe170" stop-opacity="0"/></radialGradient><radialGradient id="heat-mid"><stop stop-color="#ffab4a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff8739" stop-opacity=".5"/><stop offset="1" stop-color="#ff8739" stop-opacity="0"/></radialGradient><radialGradient id="heat-high"><stop stop-color="#ff7969"/><stop offset=".3" stop-color="#fa5e51" stop-opacity=".65"/><stop offset="1" stop-color="#fa5e51" stop-opacity="0"/></radialGradient><clipPath id="plate-clip"><path id="clip-outline"/></clipPath></defs>
 <rect x="-90" y="-80" width="180" height="160" fill="url(#grid)"/><g class="axes"><path d="M-82 0H82 M0-74V74"/><text x="82" y="-2">X</text><text x="2" y="-72">Y</text><text x="2" y="4">0</text></g><g id="plate-group"><path id="plate-outline" fill="url(#plate-fill)" stroke="#718393" stroke-width=".45"/><g id="plate-details"></g><g id="heat-layer" clip-path="url(#plate-clip)"></g><g id="trace-layer" clip-path="url(#plate-clip)"></g><g id="sensor-layer"></g><g id="selection-layer"></g></g><g id="map-ticks"></g></svg><div class="map-corner">MODEL / TCP ARMOR<br><b>STEP YZ → XY</b></div><div class="map-hint" id="map-hint">点击板面选点 · 再触发模拟击打</div></div>
-<div id="density-info" hidden></div><div class="map-footer"><div class="coordinates"><span id="position-label">最近受击 · 估算坐标</span><b>X <em id="last-x">—</em><small>mm</small></b><b>Y <em id="last-y">—</em><small>mm</small></b></div><div id="power-scale" class="heat-scale"><span>相对强度</span><i></i><span>低 → 高</span></div></div><div class="model-note">轮廓 / 支点来自 STEP；DEMO 通道排列为假设，真实定位需线束核对与校准。</div>
+<div id="hit-feedback" role="status" hidden></div><div id="density-info" hidden></div><div class="map-footer"><div class="coordinates"><span id="position-label">最近受击 · 估算坐标</span><b>X <em id="last-x">—</em><small>mm</small></b><b>Y <em id="last-y">—</em><small>mm</small></b></div><div id="power-scale" class="heat-scale"><span>相对强度</span><i></i><span>低 → 高</span></div></div><div class="model-note">轮廓 / 支点来自 STEP；DEMO 通道排列为假设，真实定位需线束核对与校准。</div>
 </section>
 <section class="panel chart-panel"><div class="panel-head"><h2><span class="section-number">02</span> 实时受力曲线</h2><div class="chart-actions"><select id="curve-mode" aria-label="曲线通道"><option value="total">总受力 Power</option><option value="channels">四路独立信号</option></select><button id="pause-chart" title="仅冻结曲线，采集继续">冻结曲线</button><button id="clear-chart">清空曲线</button></div></div><div class="chart-legend" id="chart-legend"><span class="cyan">● Power</span><span>相对量 · 最近 20 秒</span><span id="chart-status">LIVE</span></div><canvas id="waveform" role="img" aria-label="最近二十秒的实时受力曲线"></canvas><div class="chart-bottom"><span id="chart-peak">可视窗口峰值 —</span><span id="receive-rate">接收 0 帧/s</span></div></section>
 </div><aside class="right-column">
@@ -275,6 +277,19 @@ function locate(weight,profile,uid){
  const x=dot(profile.fit.x,[1,...f]),y=dot(profile.fit.y,[1,...f]);
  return Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=67.5&&Math.abs(y)<=62.5?{x,y}:null;
 }
+// Display-only estimate. Never write a fallback into calibrated CSV coordinates.
+function preview(weight,profile,uid){
+ const mapped=profile?.uid===uid&&profile.confirmed;
+ const f=feature(weight,mapped?profile.map:[0,1,2,3],mapped?profile.gains:undefined);
+ if(!f)return null;
+ if(mapped&&profile.fit&&profile.points?.length){
+  const near=profile.points.map(p=>({p,d:Math.hypot(p.feature[0]-f[0],p.feature[1]-f[1])})).sort((a,b)=>a.d-b.d).slice(0,3);
+  let x=0,y=0,total=0;
+  for(const {p,d} of near){const w=1/Math.max(d*d,1e-8);x+=p.x*w;y+=p.y*w;total+=w;}
+  return {x:x/total,y:y/total,label:'超出拟合范围 · 邻近标定点粗估'};
+ }
+ return {x:47.5*f[0],y:42.7*f[1],label:mapped?'未拟合 · 受力重心示意':'通道未核对 · 按默认排列显示受力重心'};
+}
 function quality(flags){
  return [!(flags&FLAG.READY)&&'尚未完成归零',flags&FLAG.SATURATED&&'ADC 饱和',flags&FLAG.TIMEOUT&&'长接触/超时，非确定单次冲击',flags&FLAG.SPLIT&&'近邻波形分离候选，需排除余振',flags&FLAG.GAP&&'采样间断',flags&FLAG.DISABLED&&'按键关闭计数',flags&FLAG.UNSTABLE&&'归零期间不稳定'].filter(Boolean).join('；');
 }
@@ -303,9 +318,10 @@ class Receiver{
   const profile=this.getProfile(f.uid);
 
   const pos=locate(f.weight,profile,f.uid);
+  const rough=pos?null:preview(f.weight,profile,f.uid);
   const interval=this.lastEvent===null?null:(f.timestamp-this.lastEvent)>>>0;this.lastEvent=f.timestamp;
-  const notes=[quality(f.flags),pos?'实物标定估算':'位置未标定 / 超出标定范围 / 信号无效',f.eventDrops?'设备累计丢事件 '+f.eventDrops:'',f.sampleGaps?'设备累计采样间断 '+f.sampleGaps:''];
-  m.add({source:'UART',session:m.session,time:eventTime,receivedAt:now,timestamp:f.timestamp,hit:f.hit,x:pos?.x??null,y:pos?.y??null,peak:f.power,adc:f.adc,weight:f.weight,level:f.power<40?'轻击':f.power<100?'中击':'重击',quality:notes.filter(Boolean).join('；'),protocol:2,uid:f.uid,boot:f.boot,seq:f.seq,duration:f.duration,interval,flags:f.flags,calibration:pos?profile.id:null});
+  const notes=[quality(f.flags),pos?'实物标定估算':rough?.label||'无可用四路受力',f.eventDrops?'设备累计丢事件 '+f.eventDrops:'',f.sampleGaps?'设备累计采样间断 '+f.sampleGaps:''];
+  m.add({rough,source:'UART',session:m.session,time:eventTime,receivedAt:now,timestamp:f.timestamp,hit:f.hit,x:pos?.x??null,y:pos?.y??null,peak:f.power,adc:f.adc,weight:f.weight,level:f.power<40?'轻击':f.power<100?'中击':'重击',quality:notes.filter(Boolean).join('；'),protocol:2,uid:f.uid,boot:f.boot,seq:f.seq,duration:f.duration,interval,flags:f.flags,calibration:pos?profile.id:null});
   return true;
  }
 }
@@ -524,7 +540,7 @@ const minX=Math.min(...G.sensors.map(s=>s.x)),maxX=Math.max(...G.sensors.map(s=>
 for(const [id,min,max] of [['target-x',minX,maxX],['target-y',minY,maxY]])setAttributes($(id),{min,max});
 $('model-info').innerHTML=`<h3>真实几何来源</h3><p>${esc(G.description)}</p><p>面板外廓 ${fmt(G.width)} × ${fmt(G.height)} mm；此图采用装配后的板面投影，而非任意矩形。传感器标记采用应变桥的几何中心，不代表经过标定的应力作用中心。</p><h3>坐标系与正反面</h3><p>${esc(G.coordinateNote)}</p><h3>四个几何支点（mm）</h3><table><tr><th>位置</th><th>X</th><th>Y</th><th>DEMO 通道</th></tr>${G.sensors.map((s,i)=>`<tr><td>${esc(s.label)}</td><td>${fmt(s.x,3)}</td><td>${fmt(s.y,3)}</td><td>ADC[${i}]</td></tr>`).join('')}</table><h3>位置估算与限制</h3><p>DEMO：将正向 Weight 作为权重，计算四个支点的加权重心。结果限于支点凸包，无法准确定位悬臂边缘。热区半径和颜色表示相对峰值，不代表真实接触面积或温度。</p><p>ADC[0..3] → PA0..3 → OUT1..4 → U11 / U19 / U16 / U21 → U15 / U18 / U14 / U20。线束到四个物理支点的对应关系尚未确认，V0.2 须在实物标定窗口核对映射并采集位置后才输出毫米估算。原始 Fx / Fy 保留在内部数据中，不作为坐标。</p><p>参见 本窗口的几何说明和交付包内资料核对文档</p>`;
 $('geometry-info').onclick=()=>$('model-dialog').showModal();$('close-model').onclick=()=>$('model-dialog').close();
-const transport=new window.ArmorSerial(f=>{try{if(source==='UART'){if(f.protocol===2){const previous=model.lastHit;wired.ingest(f);calibration.update(f,true);if(model.lastHit!==previous)calibration.event(model.lastHit);}else model.ingest(f);}else if(source==='CAN')model.ingestCount(f);connection='online';$('connection-message').textContent='';}catch(e){onError(e);}},state=>{connection=state;renderControls();},onError);
+const transport=new window.ArmorSerial(f=>{try{if(source==='UART'){if(f.protocol===2){const previous=model.lastHit;wired.ingest(f);calibration.update(f,true);if(model.lastHit&&model.lastHit!==previous){selected=null;calibration.event(model.lastHit);}}else model.ingest(f);}else if(source==='CAN')model.ingestCount(f);connection='online';$('connection-message').textContent='';}catch(e){onError(e);}},state=>{connection=state;renderControls();},onError);
 function onError(e){model.invalid++;$('connection-message').textContent=`接收异常：${e.message}`;}
 function renderControls(){
  const profile=calibration.get(wired.uid);const demo=source==='DEMO',real=source==='UART'||source==='CAN',open=!!transport.port;
@@ -618,11 +634,16 @@ $('confirm-clear').onclick=()=>{model.clearEvents();selected=null;page=0;save();
 $('export-csv').onclick=()=>{const list=filteredEvents();if(!list.length){toast('当前筛选没有可导出的记录');return;}const blob=new Blob([C.csv(list)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`LQL_Armor_${$('history-source').value}_${new Date().toISOString().replace(/[:.]/g,'-')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);toast(`已导出 ${list.length} 条记录，来源已写入 CSV`);};
 function filteredEvents(){return model.events.filter(e=>$('history-source').value==='ALL'||e.source===$('history-source').value);}
 function renderHistory(){const events=filteredEvents().slice().reverse(),pages=Math.max(1,Math.ceil(events.length/8));page=Math.max(0,Math.min(pages-1,page));$('history-count').textContent=model.events.length;$('nav-count').textContent=model.events.length;$('page-label').textContent=`${page+1} / ${pages}`;$('prev-page').disabled=page===0;$('next-page').disabled=page>=pages-1;
- $('history-body').innerHTML=events.slice(page*8,page*8+8).map((e,i)=>`<tr class="${selected===e?'selected-row':''}" title="${esc(e.quality)}"><td>${time(e.time)}<small>${e.source} · S${e.session}</small></td><td>#${String(e.hit).padStart(4,'0')}</td><td>${fmt(e.x)} / ${fmt(e.y)}</td><td>${fmt(e.peak)}</td><td>${e.weight?e.weight.map(v=>fmt(v)).join(' / '):'— / — / — / —'}</td><td>${fmt(e.interval,0)} / ${fmt(e.duration,0)}</td><td><span class="level ${e.peak>=100?'high':e.peak>=40?'medium':''}">${esc(e.level)}</span></td><td><button data-event="${i}" ${e.x===null?'disabled':''}>查看位置</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">暂无受击记录 · 触发一次模拟击打以开始</td></tr>';
+ $('history-body').innerHTML=events.slice(page*8,page*8+8).map((e,i)=>`<tr class="${selected===e?'selected-row':''}" title="${esc(e.quality)}"><td>${time(e.time)}<small>${e.source} · S${e.session}</small></td><td>#${String(e.hit).padStart(4,'0')}</td><td>${fmt(e.x)} / ${fmt(e.y)}</td><td>${fmt(e.peak)}</td><td>${e.weight?e.weight.map(v=>fmt(v)).join(' / '):'— / — / — / —'}</td><td>${fmt(e.interval,0)} / ${fmt(e.duration,0)}</td><td><span class="level ${e.peak>=100?'high':e.peak>=40?'medium':''}">${esc(e.level)}</span></td><td><button data-event="${i}" ${e.x===null&&!e.rough?'disabled':''}>查看位置</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">暂无受击记录 · 触发一次模拟击打以开始</td></tr>';
  $('history-body').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=events[page*8+Number(b.dataset.event)];drawHeat();renderHistory();$('plate-outline').scrollIntoView({behavior:'smooth',block:'center'});});renderEvents=model.revision;
 }
 $('heat-density').onclick=()=>{heatMode='density';selected=null;drawHeat();};
+function platePoint(e){
+ return e?.rough&&e.x==null?{...e,x:e.rough.x,y:e.rough.y}:e;
+}
 function drawDensity(events){
+ const roughCount=events.filter(e=>e.rough).length;
+ events=events.map(platePoint);
  const cells=new Map(),palette=['#207a91','#24bba8','#efbd41','#eb792e','#df4039'];
  let total=0,max=0;
  for(const e of events){
@@ -638,7 +659,7 @@ function drawDensity(events){
   const label=svg('text',{x,y:-y+1.15,'text-anchor':'middle',style:'fill:white;font:bold 3.4px sans-serif;stroke:#122332;stroke-width:.55;paint-order:stroke'});
   label.textContent=n;g.append(title,box,label);layer.append(g);
  }
- $('density-info').textContent='少 → 多 · 每格 10 × 10 mm · '+(total?'已定位 '+total+' 次 · 最密区域 '+max+' 次':'暂无已定位击打')+(events.length>total?' · 无坐标 '+(events.length-total)+' 次':'')+' · 本轮最多保留 2000 条';
+ $('density-info').textContent='少 → 多 · 每格 10 × 10 mm · '+(total?'已定位 '+total+' 次 · 最密区域 '+max+' 次':'暂无已定位击打')+(events.length>total?' · 无坐标 '+(events.length-total)+' 次':'')+(roughCount?' · 含 '+roughCount+' 次粗估':'')+' · 本轮最多保留 2000 条';
 }
 function drawHeat(){
  const density=heatMode==='density'&&!selected;
@@ -654,9 +675,9 @@ function drawHeat(){
   $('position-label').textContent='最近受击 · 估算坐标';return;
  }
  const list=selected?[selected]:heatMode==='latest'?(latest?[latest]:[]):model.events.filter(e=>e.source===source&&e.session===model.session&&!priorMarks.has(e)).slice(-300);
- $('heat-layer').replaceChildren();for(const e of list){if(e.x===null)continue;const type=e.peak>=100?'high':e.peak>=40?'mid':'low';if($('show-halo').checked)$('heat-layer').append(svg('circle',{'class':'impact-glow',cx:e.x,cy:-e.y,r:7+Math.max(0,e.peak)*.07,fill:`url(#heat-${type})`,opacity:(heatMode==='history'&&!selected) ? .8 : 1}));$('heat-layer').append(svg('circle',{cx:e.x,cy:-e.y,'class':'impact-point',r:.65,fill:type==='high'?'#ff7969':type==='mid'?'#ffab4a':'#ffe170',opacity:.95}));}
- const e=selected||latest;$('selection-layer').replaceChildren();if(e?.x!==null&&e?.x!==undefined){$('selection-layer').append(svg('circle',{cx:e.x,cy:-e.y,r:3.2,fill:'none',stroke:'#ffe0a1','stroke-width':.3}));$('selection-layer').append(svg('path',{d:`M${e.x-5} ${-e.y}h3 M${e.x+2} ${-e.y}h3 M${e.x} ${-e.y-5}v3 M${e.x} ${-e.y+2}v3`,stroke:'#ffe0a1','stroke-width':.25}));}
- $('last-x').textContent=fmt(e?.x);$('last-y').textContent=fmt(e?.y);$('position-label').textContent=selected?`${e.source} · #${e.hit} 历史估算`:'最近受击 · 估算坐标';
+ $('heat-layer').replaceChildren();for(const e of list.map(platePoint)){if(e.x===null)continue;const type=e.peak>=100?'high':e.peak>=40?'mid':'low';if($('show-halo').checked)$('heat-layer').append(svg('circle',{'class':'impact-glow',cx:e.x,cy:-e.y,r:7+Math.max(0,e.peak)*.07,fill:`url(#heat-${type})`,opacity:(heatMode==='history'&&!selected) ? .8 : 1}));$('heat-layer').append(svg('circle',{cx:e.x,cy:-e.y,'class':'impact-point',r:e.rough?1.55:1,stroke:e.rough?'#ffd078':'none','stroke-width':.55,fill:e.rough?'none':type==='high'?'#ff7969':type==='mid'?'#ffab4a':'#ffe170',opacity:.95}));}
+ const original=selected||latest,e=platePoint(original);$('selection-layer').replaceChildren();if(e?.x!==null&&e?.x!==undefined){$('selection-layer').append(svg('circle',{cx:e.x,cy:-e.y,r:4,'stroke-dasharray':e.rough?'1.4 1':'none',fill:'none',stroke:'#ffe0a1','stroke-width':.3}));$('selection-layer').append(svg('path',{d:`M${e.x-5} ${-e.y}h3 M${e.x+2} ${-e.y}h3 M${e.x} ${-e.y-5}v3 M${e.x} ${-e.y+2}v3`,stroke:'#ffe0a1','stroke-width':.25}));}
+ $('last-x').textContent=fmt(original?.x);$('last-y').textContent=fmt(original?.y);$('position-label').textContent=original?.rough?'粗估示意 · 无毫米坐标':selected?`${e.source} · #${e.hit} 历史估算`:'最近受击 · 估算坐标';
 }
 function drawChart(){
  const canvas=$('waveform'),rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),w=rect.width,h=rect.height;if(!w||!h)return;
@@ -675,6 +696,17 @@ function drawChart(){
  $('chart-peak').textContent=`可视窗口峰值 ${data.length?fmt(Math.max(...values)):'—'}`;
 }
 function renderAll(){
+ const feedback=$('hit-feedback'),last=selected||model.lastHit;
+ const currentCount=model.count-(countBase?.value??0);
+ let reason='';
+ if(!selected&&currentCount>0&&source==='CAN')reason='CAN 仅提供次数，定位需要 UART 四路数据';
+ else if(!selected&&currentCount>0&&source==='UART'&&(!last||last.hit<model.count))reason='已收到计数，等待对应的四路击打帧';
+ else if(last&&(selected||!priorMarks.has(last))&&last.source==='UART'){
+  if(last.rough)reason='#'+last.hit+' · '+last.rough.label+'（空心圈，非实测坐标）';
+  else if(last.x==null)reason='已记录 #'+last.hit+' · 缺少可用定位数据';
+ }
+ if(feedback.textContent!==reason)feedback.textContent=reason;
+ feedback.hidden=!reason;
  const now=Date.now(),demo=source==='DEMO';if(!demo&&transport.port&&now-model.receivedAt>3000&&connection==='online'){connection='waiting';$('connection-message').textContent='超过 3 秒没有有效数据，设备已离线 / 数据超时';}
  const live=demo||connection==='online'&&now-model.receivedAt<3000,f=live?model.current:null;
  calibration.update(source==='UART'?wired.status:null,live&&source==='UART');
