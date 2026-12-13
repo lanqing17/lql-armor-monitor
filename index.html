@@ -33,7 +33,7 @@
 <main>
 <div class="section-heading"><h2>实时概览 <span>LIVE OVERVIEW</span></h2><span class="muted" id="session-label">SESSION 001 · DEMO</span></div>
 <section class="metrics" aria-label="击打数据面板">
-<article class="metric"><div>累计击打 <button id="reset-count" title="本轮重新计数，保留记录和标定">归零</button></div><strong id="hit-count">0</strong><small id="count-info">当前会话 / 设备计数</small></article>
+<article class="metric"><div>累计击打 <button id="reset-count" title="归零并清除板面击打印记，保留历史记录和标定">归零</button></div><strong id="hit-count">0</strong><small id="count-info">当前会话 / 设备计数</small></article>
 <article class="metric"><div>当前受力信号 <span>∿</span></div><strong id="current-power" class="cyan">0.0</strong><small>Power · 相对量</small></article>
 <article class="metric"><div>最近一次峰值 <span>⌁</span></div><strong id="last-peak">—</strong><small id="last-time">等待首次击打</small></article>
 <article class="metric"><div>历史最大峰值 <span>△</span></div><strong id="max-peak" class="amber">—</strong><small>当前来源历史 · 相对量</small></article>
@@ -577,11 +577,14 @@ $('clear-chart').onclick=()=>{model.series=[];frozenSeries=[];toast('曲线已�
 $('heat-history').onclick=()=>{heatMode='history';selected=null;drawHeat();};$('heat-latest').onclick=()=>{heatMode='latest';selected=null;drawHeat();};
 $('history-source').onchange=()=>{page=0;renderEvents=-1;renderHistory();};
 $('prev-page').onclick=()=>{page--;renderHistory();};$('next-page').onclick=()=>{page++;renderHistory();};
-let countBase=null;
+let countBase=null, priorMarks=new WeakSet();
 $('reset-count').onclick=()=>{
  if(source==='OFFLINE')return;
  countBase={source,session:model.session,value:model.count};
+ priorMarks=new WeakSet(model.events);
+ selected=null;
  $('hit-count').textContent='0';
+ drawHeat();renderHistory();
 };
 $('clear-history').onclick=()=>$('clear-dialog').showModal();$('cancel-clear').onclick=()=>$('clear-dialog').close();
 $('confirm-clear').onclick=()=>{model.clearEvents();selected=null;page=0;save();renderEvents=-1;renderAll();$('clear-dialog').close();toast('历史记录及热区已清空；击打计数保留');};
@@ -593,9 +596,10 @@ function renderHistory(){const events=filteredEvents().slice().reverse(),pages=M
 }
 function drawHeat(){
  $('heat-history').classList.toggle('active',heatMode==='history'&&!selected);$('heat-latest').classList.toggle('active',heatMode==='latest'&&!selected);
- const list=selected?[selected]:heatMode==='latest'?(model.lastHit?[model.lastHit]:[]):model.events.filter(e=>e.source===source&&e.session===model.session).slice(-300);
+ const latest=priorMarks.has(model.lastHit)?null:model.lastHit;
+ const list=selected?[selected]:heatMode==='latest'?(latest?[latest]:[]):model.events.filter(e=>e.source===source&&e.session===model.session&&!priorMarks.has(e)).slice(-300);
  $('heat-layer').replaceChildren();for(const e of list){if(e.x===null)continue;const type=e.peak>=100?'high':e.peak>=40?'mid':'low';if($('show-halo').checked)$('heat-layer').append(svg('circle',{'class':'impact-glow',cx:e.x,cy:-e.y,r:7+Math.max(0,e.peak)*.07,fill:`url(#heat-${type})`,opacity:(heatMode==='history'&&!selected) ? .8 : 1}));$('heat-layer').append(svg('circle',{cx:e.x,cy:-e.y,'class':'impact-point',r:.65,fill:type==='high'?'#ff7969':type==='mid'?'#ffab4a':'#ffe170',opacity:.95}));}
- const e=selected||model.lastHit;$('selection-layer').replaceChildren();if(e?.x!==null&&e?.x!==undefined){$('selection-layer').append(svg('circle',{cx:e.x,cy:-e.y,r:3.2,fill:'none',stroke:'#ffe0a1','stroke-width':.3}));$('selection-layer').append(svg('path',{d:`M${e.x-5} ${-e.y}h3 M${e.x+2} ${-e.y}h3 M${e.x} ${-e.y-5}v3 M${e.x} ${-e.y+2}v3`,stroke:'#ffe0a1','stroke-width':.25}));}
+ const e=selected||latest;$('selection-layer').replaceChildren();if(e?.x!==null&&e?.x!==undefined){$('selection-layer').append(svg('circle',{cx:e.x,cy:-e.y,r:3.2,fill:'none',stroke:'#ffe0a1','stroke-width':.3}));$('selection-layer').append(svg('path',{d:`M${e.x-5} ${-e.y}h3 M${e.x+2} ${-e.y}h3 M${e.x} ${-e.y-5}v3 M${e.x} ${-e.y+2}v3`,stroke:'#ffe0a1','stroke-width':.25}));}
  $('last-x').textContent=fmt(e?.x);$('last-y').textContent=fmt(e?.y);$('position-label').textContent=selected?`${e.source} · #${e.hit} 历史估算`:'最近受击 · 估算坐标';
 }
 function drawChart(){
