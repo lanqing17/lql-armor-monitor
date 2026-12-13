@@ -70,7 +70,7 @@
 </aside></div>
 <section class="panel history-panel" id="history"><div class="panel-head"><h2><span class="section-number">03</span> 受击历史 <span id="history-count" class="count-pill">0</span></h2><div class="history-actions"><select id="history-source" aria-label="历史来源筛选"><option value="ALL">全部来源</option><option value="DEMO">DEMO</option><option value="UART">UART</option><option value="CAN">CAN</option></select><button id="clear-history">清空记录</button><button id="export-csv">↓ 导出 CSV</button></div></div><div class="table-scroll"><table><thead><tr><th>时间 / 来源</th><th>击打计数</th><th>X / Y 估算 mm</th><th>峰值 / 相对量</th><th>四路 Weight</th><th>间隔 / 持续 ms</th><th>等级</th><th>位置</th></tr></thead><tbody id="history-body"></tbody></table></div><div class="table-footer"><span id="storage-note">本机自动保存 · 最多 2,000 条 · 导出为 UTF-8 CSV</span><div><button id="prev-page">上一页</button><span id="page-label">1 / 1</span><button id="next-page">下一页</button></div></div></section>
 <footer><span><i class="status-dot"></i> LQL ARMOR MONITOR <b>V0.2</b></span><span>浏览器本地记录 &nbsp; / &nbsp; Power ≠ N · Fx / Fy ≠ mm</span></footer>
-<dialog id="web-help-dialog"><div class="panel-head"><h2>V0.2 网页版使用说明</h2><button id="close-web-help">关闭</button></div><div class="dialog-body"><h3>打开即演示</h3><p>页面默认 DEMO，所有演示击打和划线均为模拟。光晕可开关；划线仅模拟，不属于真实击打定位。</p><h3>有线真实接入</h3><p>需要配套 V0.2 固件和 3.3V 逻辑 USB 转 TTL。板 U5-1 TXD 接适配器 RX，U5-4 GND 共地，适配器 TX 与 VCC 不接，板子使用原来已验证的供电。U5 脚号按 EDA/实物标记确认，不猜左右方向。Type-C 仅供电。</p><p>Chrome / Edge 选择 UART、V0.2 二进制、选择串口并连接。旧固件不会自动变成完整遥测。网页不远程连接别人电脑上的板子。</p><h3>逐击记录与位置</h3><p>新固件按完整四路扫描处理，独立发送事件峰值、设备时间和四路数据。位置须先核对通道、按九宫格提示每点敲一次并启用定位，或使用手动标定。拟合残差不是实物精度，请用未参与拟合的位置独立验证。标定按芯片 UID 存储，可导出 JSON。</p><p>质量标记不再阻止采集。负向分量较大时按幅值估算，位置可能偏差。次数热力图每格 1 平方厘米，仅累计本轮有坐标的记录。50Hz 遥测加事件峰值不是完整1kHz原始波形。</p><h3>记录与分享</h3><p>访问者各自的历史和标定保存在各自浏览器中，不互相同步；CSV在本机导出。设备毫秒时间用于事件间隔，绝对电脑时间没有双向同步。连接断开不会偷偷切回模拟。</p><h3>版本状态</h3><p>固件和软件已经完成编译、合成波形与界面测试；真实位置精度、漏计率、最快击打间隔仍需上板验收。Power 未标定为 N，Fx/Fy 不是毫米坐标。ST-Link 烧录请按交付包内“先看这里.html”操作。</p></div></dialog></main></div>
+<dialog id="web-help-dialog"><div class="panel-head"><h2>V0.2 网页版使用说明</h2><button id="close-web-help">关闭</button></div><div class="dialog-body"><h3>打开即演示</h3><p>页面默认 DEMO，所有演示击打和划线均为模拟。光晕可开关；划线仅模拟，不属于真实击打定位。</p><h3>有线真实接入</h3><p>需要配套 V0.2 固件和 3.3V 逻辑 USB 转 TTL。板 U5-1 TXD 接适配器 RX，U5-4 GND 共地，适配器 TX 与 VCC 不接，板子使用原来已验证的供电。U5 脚号按 EDA/实物标记确认，不猜左右方向。Type-C 仅供电。</p><p>Chrome / Edge 选择 UART、V0.2 二进制、选择串口并连接。旧固件不会自动变成完整遥测。网页不远程连接别人电脑上的板子。</p><h3>逐击记录与位置</h3><p>新固件按完整四路扫描处理，独立发送事件峰值、设备时间和四路数据。位置须先核对通道、按九宫格提示每点敲一次并启用定位，或使用手动标定。拟合残差不是实物精度，请用未参与拟合的位置独立验证。标定按芯片 UID 存储，可导出 JSON。</p><p>计数变化先记入历史，逐击帧到达后补全。缺逐击帧时，窗口峰值和遥测粗估仅供参考。质量标记不再阻止采集。负向分量较大时按幅值估算，位置可能偏差。次数热力图每格 1 平方厘米，仅累计本轮有坐标的记录。50Hz 遥测加事件峰值不是完整1kHz原始波形。</p><h3>记录与分享</h3><p>访问者各自的历史和标定保存在各自浏览器中，不互相同步；CSV在本机导出。设备毫秒时间用于事件间隔，绝对电脑时间没有双向同步。连接断开不会偷偷切回模拟。</p><h3>版本状态</h3><p>固件和软件已经完成编译、合成波形与界面测试；真实位置精度、漏计率、最快击打间隔仍需上板验收。Power 未标定为 N，Fx/Fy 不是毫米坐标。ST-Link 烧录请按交付包内“先看这里.html”操作。</p></div></dialog></main></div>
 <dialog id="model-dialog"><div class="panel-head"><h2>模型与坐标依据</h2><button id="close-model">关闭</button></div><div class="dialog-body" id="model-info"></div></dialog>
 <dialog id="clear-dialog"><h2>清空受击历史？</h2><p>将删除本机保存的所有来源记录和热区。设备自身击打计数不受影响。</p><div class="button-row"><button id="cancel-clear">取消</button><button id="confirm-clear" class="danger">确认清空</button></div></dialog>
 <dialog id="calibration-dialog"><div class="panel-head"><h2>真实装甲板 · 位置标定</h2><button id="close-calibration">关闭</button></div><div class="dialog-body">
@@ -295,9 +295,9 @@ function quality(flags){
 }
 class Receiver{
  constructor(model,getProfile=()=>null){this.m=model;this.getProfile=getProfile;this.reset();}
- reset(){this.uid=null;this.boot=null;this.seq=null;this.seen=new Set();this.packetGaps=0;this.lastEvent=null;this.anchor=null;this.status=null;}
+ reset(){this.baseline=null;this.recent=[];this.eventFrames=0;this.telemetryFrames=0;this.uid=null;this.boot=null;this.seq=null;this.seen=new Set();this.packetGaps=0;this.lastEvent=null;this.anchor=null;this.status=null;}
  ingest(f,now=Date.now()){
-  const m=this.m,delta=this.seq===null?1:(f.seq-this.seq)>>>0;
+  this.replaced=null;const m=this.m,delta=this.seq===null?1:(f.seq-this.seq)>>>0;
   if(this.uid===f.uid&&this.boot===f.boot&&delta===0)return false;
   if(this.uid!==null&&(this.uid!==f.uid||this.boot!==f.boot||delta>=0x80000000)){
    m.start('UART');this.reset();m.notice='设备重启 / 计数复位 / 身份变化，已开始新会话';
@@ -308,20 +308,50 @@ class Receiver{
   if(f.type==='telemetry')this.anchor={device:f.timestamp,pc:eventTime};
   m.receivedAt=now;m.times.push(now);m.times=m.times.filter(t=>now-t<2000);m.count=Math.max(m.count,f.hit);
   if(f.type==='telemetry')m.current=f;
+  if(f.type==='event'&&this.seen.has(f.hit))return false;
   if(f.flags&FLAG.READY){
    m.series.push({time:eventTime,power:f.power,weight:f.weight});
    m.series=m.series.filter(v=>now-v.time<20000).sort((a,b)=>a.time-b.time).slice(-4000);
   }
-  if(f.type!=='event')return true;
-  if(this.seen.has(f.hit))return false;
+  const previousCount=this.baseline;
+  this.baseline=Math.max(previousCount??0,f.hit);
+  if(f.type==='telemetry'){
+   this.telemetryFrames++;
+   this.recent=this.recent.filter(v=>((f.timestamp-v.timestamp)>>>0)<=140);
+   this.recent.push(f);
+   if(previousCount===null||f.hit<=previousCount)return true;
+   const deltaHits=f.hit-previousCount;
+   const samples=this.recent;this.recent=[];
+   const best=samples.reduce((a,b)=>a.power>b.power?a:b);
+   const sample=deltaHits===1&&best.power>=(f.on||30)?best:null;
+   const peak=deltaHits===1?Math.max(...samples.map(v=>Math.max(v.windowPeak||0,v.power))):0;
+   let estimate=null;
+   try{if(sample)estimate=preview(sample.weight,this.getProfile(f.uid),f.uid);}catch{m.notice="无法估算，保留计数";}
+   if(estimate)estimate.label='遥测采样粗估 · '+estimate.label;
+   const quality=deltaHits>1?'计数增加 '+deltaHits+' 次，缺少逐击明细':sample?'计数记录 · 遥测粗估，非逐击峰值':'计数记录 · 缺少峰值时四路数据';
+   m.add({source:'UART',protocol:2,session:m.session,uid:f.uid,boot:f.boot,seq:f.seq,
+    time:eventTime,receivedAt:now,timestamp:f.timestamp,hit:f.hit,flags:f.flags,
+    countOnly:true,deltaHits,rough:estimate,x:null,y:null,peak:peak>=(f.on||30)?peak:null,
+    weight:sample?.weight??null,adc:sample?.adc??null,interval:null,duration:null,
+    level:peak>=(f.on||30)?'窗口峰值':'仅计数',quality});
+   return true;
+  }
+  this.eventFrames++;
+  this.recent=[];
   this.seen.add(f.hit);if(this.seen.size>2000)this.seen.delete(this.seen.values().next().value);
-  const profile=this.getProfile(f.uid);
+  let profile=null;try{profile=this.getProfile(f.uid);}catch{m.notice="读取标定失败，保留击打原始数据";}
 
-  const pos=locate(f.weight,profile,f.uid);
-  const rough=pos?null:preview(f.weight,profile,f.uid);
+  let pos=null,rough=null;
+  try{pos=locate(f.weight,profile,f.uid);rough=pos?null:preview(f.weight,profile,f.uid);}
+  catch{m.notice="定位失败，已保留四路数据";}
   const interval=this.lastEvent===null?null:(f.timestamp-this.lastEvent)>>>0;this.lastEvent=f.timestamp;
   const notes=[quality(f.flags),pos?'实物标定估算':rough?.label||'无可用四路受力',f.eventDrops?'设备累计丢事件 '+f.eventDrops:'',f.sampleGaps?'设备累计采样间断 '+f.sampleGaps:''];
-  m.add({rough,source:'UART',session:m.session,time:eventTime,receivedAt:now,timestamp:f.timestamp,hit:f.hit,x:pos?.x??null,y:pos?.y??null,peak:f.power,adc:f.adc,weight:f.weight,level:f.power<40?'轻击':f.power<100?'中击':'重击',quality:notes.filter(Boolean).join('；'),protocol:2,uid:f.uid,boot:f.boot,seq:f.seq,duration:f.duration,interval,flags:f.flags,calibration:pos?profile.id:null});
+  const record={rough,source:'UART',session:m.session,time:eventTime,receivedAt:now,timestamp:f.timestamp,hit:f.hit,x:pos?.x??null,y:pos?.y??null,peak:f.power,adc:f.adc,weight:f.weight,level:f.power<40?'轻击':f.power<100?'中击':'重击',quality:notes.filter(Boolean).join('；'),protocol:2,uid:f.uid,boot:f.boot,seq:f.seq,duration:f.duration,interval,flags:f.flags,calibration:pos?profile.id:null};
+  const old=m.events.findLast(e=>e.session===m.session&&e.uid===f.uid&&e.countOnly&&e.hit===f.hit);
+  if(old){
+   Object.assign(old,record,{countOnly:false,deltaHits:1});m.revision++;
+   if(m.lastHit===old)this.replaced=old;
+  }else m.add(record);
   return true;
  }
 }
@@ -540,7 +570,20 @@ const minX=Math.min(...G.sensors.map(s=>s.x)),maxX=Math.max(...G.sensors.map(s=>
 for(const [id,min,max] of [['target-x',minX,maxX],['target-y',minY,maxY]])setAttributes($(id),{min,max});
 $('model-info').innerHTML=`<h3>真实几何来源</h3><p>${esc(G.description)}</p><p>面板外廓 ${fmt(G.width)} × ${fmt(G.height)} mm；此图采用装配后的板面投影，而非任意矩形。传感器标记采用应变桥的几何中心，不代表经过标定的应力作用中心。</p><h3>坐标系与正反面</h3><p>${esc(G.coordinateNote)}</p><h3>四个几何支点（mm）</h3><table><tr><th>位置</th><th>X</th><th>Y</th><th>DEMO 通道</th></tr>${G.sensors.map((s,i)=>`<tr><td>${esc(s.label)}</td><td>${fmt(s.x,3)}</td><td>${fmt(s.y,3)}</td><td>ADC[${i}]</td></tr>`).join('')}</table><h3>位置估算与限制</h3><p>DEMO：将正向 Weight 作为权重，计算四个支点的加权重心。结果限于支点凸包，无法准确定位悬臂边缘。热区半径和颜色表示相对峰值，不代表真实接触面积或温度。</p><p>ADC[0..3] → PA0..3 → OUT1..4 → U11 / U19 / U16 / U21 → U15 / U18 / U14 / U20。线束到四个物理支点的对应关系尚未确认，V0.2 须在实物标定窗口核对映射并采集位置后才输出毫米估算。原始 Fx / Fy 保留在内部数据中，不作为坐标。</p><p>参见 本窗口的几何说明和交付包内资料核对文档</p>`;
 $('geometry-info').onclick=()=>$('model-dialog').showModal();$('close-model').onclick=()=>$('model-dialog').close();
-const transport=new window.ArmorSerial(f=>{try{if(source==='UART'){if(f.protocol===2){const previous=model.lastHit;wired.ingest(f);calibration.update(f,true);if(model.lastHit&&model.lastHit!==previous){selected=null;calibration.event(model.lastHit);}}else model.ingest(f);}else if(source==='CAN')model.ingestCount(f);connection='online';$('connection-message').textContent='';}catch(e){onError(e);}},state=>{connection=state;renderControls();},onError);
+const transport=new window.ArmorSerial(f=>{try{if(source==='UART'){if(f.protocol===2){const previous=model.lastHit;wired.ingest(f);calibration.update(f,true);if(model.lastHit&&(model.lastHit!==previous||wired.replaced)){
+ selected=null;
+ if(!model.lastHit.countOnly)calibration.event(model.lastHit);
+ else if(calibration.pending){
+  const pending=calibration.pending,entry=model.lastHit;
+  calibration.note('收到计数，等待四路峰值…');
+  setTimeout(()=>{
+   if(!entry.countOnly||calibration.pending!==pending||model.lastHit!==entry||!calibration.live)return;
+   if(entry.weight&&pending.kind==='grid'){
+    calibration.event(entry);calibration.note('已用遥测样本粗估该点，可点击重采。');
+   }else calibration.note('本次只有计数，没有对应四路信号。记录已保存，当前格仍等待采集。');
+  },180);
+ }
+}}else model.ingest(f);}else if(source==='CAN')model.ingestCount(f);connection='online';$('connection-message').textContent='';}catch(e){onError(e);}},state=>{connection=state;renderControls();},onError);
 function onError(e){model.invalid++;$('connection-message').textContent=`接收异常：${e.message}`;}
 function renderControls(){
  const profile=calibration.get(wired.uid);const demo=source==='DEMO',real=source==='UART'||source==='CAN',open=!!transport.port;
@@ -699,9 +742,12 @@ function renderAll(){
  const feedback=$('hit-feedback'),last=selected||model.lastHit;
  const currentCount=model.count-(countBase?.value??0);
  let reason='';
- if(!selected&&currentCount>0&&source==='CAN')reason='CAN 仅提供次数，定位需要 UART 四路数据';
+ if(!selected&&source==='UART'&&!last&&wired.telemetryFrames&&model.count)reason='设备累计 '+model.count+' 次 · 本次连接后尚未收到新击打';
+ else if(!selected&&currentCount>0&&source==='CAN')reason='CAN 仅提供次数，定位需要 UART 四路数据';
  else if(!selected&&currentCount>0&&source==='UART'&&(!last||last.hit<model.count))reason='已收到计数，等待对应的四路击打帧';
  else if(last&&(selected||!priorMarks.has(last))&&last.source==='UART'){
+  if(last.countOnly)reason='#'+last.hit+' · '+last.quality+' · 收到逐击帧 '+wired.eventFrames+' / 遥测帧 '+wired.telemetryFrames+' · 丢帧 '+wired.packetGaps;
+  else
   if(last.rough)reason='#'+last.hit+' · '+last.rough.label+'（空心圈，非实测坐标）';
   else if(last.x==null)reason='已记录 #'+last.hit+' · 缺少可用定位数据';
  }
@@ -710,7 +756,7 @@ function renderAll(){
  const now=Date.now(),demo=source==='DEMO';if(!demo&&transport.port&&now-model.receivedAt>3000&&connection==='online'){connection='waiting';$('connection-message').textContent='超过 3 秒没有有效数据，设备已离线 / 数据超时';}
  const live=demo||connection==='online'&&now-model.receivedAt<3000,f=live?model.current:null;
  calibration.update(source==='UART'?wired.status:null,live&&source==='UART');
- $('wired-event-info').textContent=model.lastHit?.protocol===2?'#'+model.lastHit.hit+' · 峰值时刻 '+model.lastHit.timestamp+' ms · 间隔 '+fmt(model.lastHit.interval,0)+' ms · 持续 '+model.lastHit.duration+' ms':'等待独立击打事件';
+ $('wired-event-info').textContent=model.lastHit?.countOnly?model.lastHit.quality:model.lastHit?.protocol===2?'#'+model.lastHit.hit+' · 峰值时刻 '+model.lastHit.timestamp+' ms · 间隔 '+fmt(model.lastHit.interval,0)+' ms · 持续 '+model.lastHit.duration+' ms':'等待独立击打事件';
  $('wired-quality').textContent=model.lastHit?.protocol===2?model.lastHit.quality:'';
  $('clock').textContent=time(now);if(countBase&&(countBase.source!==source||countBase.session!==model.session||model.count<countBase.value))countBase=null;
  $('reset-count').disabled=source==='OFFLINE';
