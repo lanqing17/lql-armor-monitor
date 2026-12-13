@@ -13,6 +13,18 @@
 
 .calibration-panel{padding-bottom:18px}.calibration-panel>p,.calibration-panel>button{margin:12px 18px}.mapping-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.mapping-fields label{display:grid;gap:8px}#calibration-dialog{width:min(800px,94vw)}#calibration-points{white-space:pre-wrap;max-height:160px;overflow:auto;color:#7cd9d0}#calibration-message{color:#f1c879;min-height:24px}#import-calibration{max-width:240px}.dialog-body .button-row{flex-wrap:wrap}.dialog-body input[type=file]{margin-top:8px}@media(max-width:600px){.mapping-fields{grid-template-columns:repeat(2,1fr)}}
 
+#nine{padding:14px;background:#101b24;border-radius:10px;text-align:center;margin:12px 0}
+#targets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:390px;margin:auto}
+#targets button{height:56px;padding:2px;white-space:normal;font-size:14px}
+#targets .done{border-color:#37827e;color:#71ded0}
+#targets .next{background:#584019;border:2px solid #ffbe46;color:#ffe4a6}
+#targets .armed{background:#ffbe46;color:#171e25;font-weight:bold}
+#nine #guide{color:#ffe2a0;font-size:16px;margin:10px 0}
+#nine #hint{color:#8edfd6;margin:8px 0 0}
+#manual summary{cursor:pointer;color:#9cc6dd;padding:10px 0}
+
+#reset-count{font-size:12px;padding:2px 9px;color:#75e2d6;line-height:16px}
+
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzEwMjQyYiIvPjxwYXRoIGQ9Ik0xMSA4djI1aDIwdi03SDE4Vjh6IiBmaWxsPSIjNWRkYmQwIi8+PC9zdmc+DQo=" type="image/svg+xml"></head>
 <body>
 <aside class="rail"><a class="brand" href="#"><span class="brand-icon">L</span><span>LQL<span class="brand-small">ENGINEERING LAB</span></span></a><div class="rail-label">WORKSPACE / 工作台</div><a class="nav active" href="#monitor"><span>◈</span> 实时监测 <i>01</i></a><a class="nav" href="#history"><span>▤</span> 受击记录 <i id="nav-count">0</i></a><button class="nav" id="geometry-info"><span>⌖</span> 模型与坐标</button><button class="nav" id="web-help"><span>▧</span> 使用说明</button><div class="rail-bottom"><div class="hardware-icon">▱</div><b>HANDHELD ARMOR</b><p>STM32 · 四通道应变采集</p><span class="tag">V0.2 / WEB</span><hr><p>所有受力显示均为相对量<br>未经力值标定</p></div></aside>
@@ -21,7 +33,7 @@
 <main>
 <div class="section-heading"><h2>实时概览 <span>LIVE OVERVIEW</span></h2><span class="muted" id="session-label">SESSION 001 · DEMO</span></div>
 <section class="metrics" aria-label="击打数据面板">
-<article class="metric"><div>累计击打 <span>↗</span></div><strong id="hit-count">0</strong><small>当前会话 / 设备计数</small></article>
+<article class="metric"><div>累计击打 <button id="reset-count" title="本轮重新计数，保留记录和标定">归零</button></div><strong id="hit-count">0</strong><small id="count-info">当前会话 / 设备计数</small></article>
 <article class="metric"><div>当前受力信号 <span>∿</span></div><strong id="current-power" class="cyan">0.0</strong><small>Power · 相对量</small></article>
 <article class="metric"><div>最近一次峰值 <span>⌁</span></div><strong id="last-peak">—</strong><small id="last-time">等待首次击打</small></article>
 <article class="metric"><div>历史最大峰值 <span>△</span></div><strong id="max-peak" class="amber">—</strong><small>当前来源历史 · 相对量</small></article>
@@ -42,7 +54,7 @@
 </aside></div>
 <section class="panel history-panel" id="history"><div class="panel-head"><h2><span class="section-number">03</span> 受击历史 <span id="history-count" class="count-pill">0</span></h2><div class="history-actions"><select id="history-source" aria-label="历史来源筛选"><option value="ALL">全部来源</option><option value="DEMO">DEMO</option><option value="UART">UART</option><option value="CAN">CAN</option></select><button id="clear-history">清空记录</button><button id="export-csv">↓ 导出 CSV</button></div></div><div class="table-scroll"><table><thead><tr><th>时间 / 来源</th><th>击打计数</th><th>X / Y 估算 mm</th><th>峰值 / 相对量</th><th>四路 Weight</th><th>间隔 / 持续 ms</th><th>等级</th><th>位置</th></tr></thead><tbody id="history-body"></tbody></table></div><div class="table-footer"><span id="storage-note">本机自动保存 · 最多 2,000 条 · 导出为 UTF-8 CSV</span><div><button id="prev-page">上一页</button><span id="page-label">1 / 1</span><button id="next-page">下一页</button></div></div></section>
 <footer><span><i class="status-dot"></i> LQL ARMOR MONITOR <b>V0.2</b></span><span>浏览器本地记录 &nbsp; / &nbsp; Power ≠ N · Fx / Fy ≠ mm</span></footer>
-<dialog id="web-help-dialog"><div class="panel-head"><h2>V0.2 网页版使用说明</h2><button id="close-web-help">关闭</button></div><div class="dialog-body"><h3>打开即演示</h3><p>页面默认 DEMO，所有演示击打和划线均为模拟。光晕可开关；划线仅模拟，不属于真实击打定位。</p><h3>有线真实接入</h3><p>需要配套 V0.2 固件和 3.3V 逻辑 USB 转 TTL。板 U5-1 TXD 接适配器 RX，U5-4 GND 共地，适配器 TX 与 VCC 不接，板子使用原来已验证的供电。U5 脚号按 EDA/实物标记确认，不猜左右方向。Type-C 仅供电。</p><p>Chrome / Edge 选择 UART、V0.2 二进制、选择串口并连接。旧固件不会自动变成完整遥测。网页不远程连接别人电脑上的板子。</p><h3>逐击记录与位置</h3><p>新固件按完整四路扫描处理，独立发送事件峰值、设备时间和四路数据。位置须先核对通道、采集至少五个已知位置（每点三次）并拟合。拟合残差不是实物精度，请用未参与拟合的位置独立验证。标定按芯片 UID 存储，可导出 JSON。</p><p>饱和、采样间断、长接触超时和近邻波形分裂候选不会强行显示位置。计数可能包含候选，查看质量说明。50Hz 遥测加事件峰值不是完整1kHz原始波形。</p><h3>记录与分享</h3><p>访问者各自的历史和标定保存在各自浏览器中，不互相同步；CSV在本机导出。设备毫秒时间用于事件间隔，绝对电脑时间没有双向同步。连接断开不会偷偷切回模拟。</p><h3>版本状态</h3><p>固件和软件已经完成编译、合成波形与界面测试；真实位置精度、漏计率、最快击打间隔仍需上板验收。Power 未标定为 N，Fx/Fy 不是毫米坐标。ST-Link 烧录请按交付包内“先看这里.html”操作。</p></div></dialog></main></div>
+<dialog id="web-help-dialog"><div class="panel-head"><h2>V0.2 网页版使用说明</h2><button id="close-web-help">关闭</button></div><div class="dialog-body"><h3>打开即演示</h3><p>页面默认 DEMO，所有演示击打和划线均为模拟。光晕可开关；划线仅模拟，不属于真实击打定位。</p><h3>有线真实接入</h3><p>需要配套 V0.2 固件和 3.3V 逻辑 USB 转 TTL。板 U5-1 TXD 接适配器 RX，U5-4 GND 共地，适配器 TX 与 VCC 不接，板子使用原来已验证的供电。U5 脚号按 EDA/实物标记确认，不猜左右方向。Type-C 仅供电。</p><p>Chrome / Edge 选择 UART、V0.2 二进制、选择串口并连接。旧固件不会自动变成完整遥测。网页不远程连接别人电脑上的板子。</p><h3>逐击记录与位置</h3><p>新固件按完整四路扫描处理，独立发送事件峰值、设备时间和四路数据。位置须先核对通道、按九宫格提示每点敲一次并启用定位，或使用手动标定。拟合残差不是实物精度，请用未参与拟合的位置独立验证。标定按芯片 UID 存储，可导出 JSON。</p><p>饱和、采样间断、长接触超时和近邻波形分裂候选不会强行显示位置。计数可能包含候选，查看质量说明。50Hz 遥测加事件峰值不是完整1kHz原始波形。</p><h3>记录与分享</h3><p>访问者各自的历史和标定保存在各自浏览器中，不互相同步；CSV在本机导出。设备毫秒时间用于事件间隔，绝对电脑时间没有双向同步。连接断开不会偷偷切回模拟。</p><h3>版本状态</h3><p>固件和软件已经完成编译、合成波形与界面测试；真实位置精度、漏计率、最快击打间隔仍需上板验收。Power 未标定为 N，Fx/Fy 不是毫米坐标。ST-Link 烧录请按交付包内“先看这里.html”操作。</p></div></dialog></main></div>
 <dialog id="model-dialog"><div class="panel-head"><h2>模型与坐标依据</h2><button id="close-model">关闭</button></div><div class="dialog-body" id="model-info"></div></dialog>
 <dialog id="clear-dialog"><h2>清空受击历史？</h2><p>将删除本机保存的所有来源记录和热区。设备自身击打计数不受影响。</p><div class="button-row"><button id="cancel-clear">取消</button><button id="confirm-clear" class="danger">确认清空</button></div></dialog>
 <dialog id="calibration-dialog"><div class="panel-head"><h2>真实装甲板 · 位置标定</h2><button id="close-calibration">关闭</button></div><div class="dialog-body">
@@ -51,12 +63,17 @@
 <div class="mapping-fields" id="mapping-fields"></div>
 <label class="switch"><input type="checkbox" id="mapping-confirm">我已按实物核对通道对应关系</label>
 <p><button id="save-mapping">保存映射并重建标定</button></p>
-<p>在板面标出中心和四个方向的已知坐标（建议 9 点）。每个位置轻敲 3 次；坐标原点和方向见“模型与坐标”。只在已采集标定区域内估算，不外推边缘。</p>
+<section id="nine"><b>九宫格引导</b>　<button id="paper">打印定位纸</button>
+<p>正面朝自己。相邻点横纵间距 4 cm。每点只敲一次，不限时。点击格子可重采。</p>
+<div id="targets"></div><h3 id="guide"></h3>
+<button class="primary" id="arm"></button>
+<p role="status" id="hint"></p></section>
+<details id="manual"><summary>手动坐标标定与独立验证</summary>
 <div class="xy-inputs"><label>已知 X / mm<input id="cal-x" type="number" min="-47.5" max="47.5" step="0.1" value="0"></label><label>已知 Y / mm<input id="cal-y" type="number" min="-42.7" max="42.7" step="0.1" value="0"></label></div>
 <div class="button-row"><button id="capture-calibration">采集此点 · 接下来 3 次击打</button><button id="undo-calibration">撤销最后一点</button></div>
 <pre id="calibration-points"></pre><p id="calibration-fit"></p>
 <div class="button-row"><button class="primary" id="fit-calibration">拟合并启用定位</button><button id="check-calibration">在此坐标独立验证一次</button></div>
-<p id="calibration-message" role="status" aria-live="polite"></p>
+</details><p id="calibration-message" role="status" aria-live="polite"></p>
 <div class="button-row"><button id="export-calibration">导出标定 JSON</button><label>导入同芯片标定<input type="file" id="import-calibration" accept=".json"></label></div>
 <p class="tiny">标定按芯片 UID 保存在当前浏览器；训练残差不代表实物精度。Power 仍为相对量。大幅余振可能与新击打相似，标记为候选的事件必须实测确认。</p>
 </div></dialog>
@@ -285,6 +302,31 @@ window.ArmorCalibration=class{
   this.prefix=document.documentElement.dataset.qa==='synthetic'?'lql-cal-v02-test-':'lql-cal-v02-';this.uid=null;this.profile=null;this.pending=null;this.validation=null;
   const el=id=>document.getElementById(id);this.el=el;
   el('mapping-fields').innerHTML=['左上','右上','左下','右下'].map((label,i)=>'<label>'+label+'<select id="map-'+i+'">'+[0,1,2,3].map(ch=>'<option value="'+ch+'" '+(ch===i?'selected':'')+'>CH'+ch+'</option>').join('')+'</select></label>').join('');
+  this.grid=[[0,0,'中心'],[-40,40,'左上'],[0,40,'上中'],[40,40,'右上'],[-40,0,'左中'],[40,0,'右中'],[-40,-40,'左下'],[0,-40,'下中'],[40,-40,'右下']];
+  this.resetGrid();
+  el('manual').ontoggle=()=>{if(el('manual').open||this.pending?.kind!=='grid')this.pending=null;this.drawGrid();};
+  el('calibration-dialog').addEventListener('close',()=>{this.pending=null;this.drawGrid();});
+  el('paper').onclick=()=>{
+   const w=window.open('','_blank');
+   if(!w)return this.note('请允许打开打印窗口');
+   w.document.write('<!doctype html><meta charset="utf-8"><title>九宫格定位纸</title><style>@page{size:A4;margin:15mm}body{text-align:center;font:14px sans-serif}</style><h2>装甲板正面 · 上 ↑</h2><p>按实际大小 100% 打印，关闭适应页面。量相邻十字中心应为 40 mm。外框仅用于对齐板面中心。</p><svg width="135mm" height="125mm" viewBox="-67.5 -62.5 135 125"><rect x="-67.3" y="-62.3" width="134.6" height="124.6" fill="none" stroke="black" stroke-width=".3" stroke-dasharray="2 1"/>'+this.grid.map(([x,y],i)=>'<g transform="translate('+x+' '+(-y)+')"><circle r="5" fill="none" stroke="black" stroke-width=".25"/><path d="M-3 0H3 M0 -3V3" stroke="black" stroke-width=".4"/><text y="10" text-anchor="middle" font-size="4">'+(i+1)+'</text></g>').join('')+'</svg>');
+   w.document.close();w.print();
+  };
+  el('arm').onclick=()=>{
+   if(this.pending?.kind==='grid'){this.pending=null;this.drawGrid();this.note('已暂停，不接收敲击。');return;}
+   if(!this.live||!this.profile?.confirmed)return this.note('先连接真实 UART 设备并保存已核对的通道映射。');
+   this.pending=null;el('manual').open=false;
+   if(this.target===-1){
+    try{
+     const points=this.grid.map((_,i)=>this.draft[i]),fit=ArmorWired.fit(points);
+     this.profile={...this.profile,points,fit,checks:[],id:new Date().toISOString()};
+     this.persist();this.render();this.note('九点定位已启用。关闭窗口后试敲，建议用其他位置独立验证。');
+    }catch(e){this.note(e.message+'。点击对应格子重采。');}
+    return;
+   }
+   this.pending={kind:'grid',uid:this.uid,index:this.target};
+   this.drawGrid();this.note('等待一次有效敲击，随时可以暂停。');
+  };
   el('open-calibration').onclick=()=>{this.render();el('calibration-dialog').showModal();};
   el('close-calibration').onclick=()=>{this.pending=null;el('calibration-dialog').close();};
   el('save-mapping').onclick=()=>{
@@ -292,7 +334,7 @@ window.ArmorCalibration=class{
     if(!this.uid)throw Error('先连接 V0.2 有线设备');
     if(!el('mapping-confirm').checked)throw Error('请先按实物逐路核对，再勾选确认');
     const map=[0,1,2,3].map(i=>Number(el('map-'+i).value));ArmorWired.feature([1,1,1,1],map);
-    this.profile={uid:this.uid,id:new Date().toISOString(),confirmed:true,map,gains:[1,1,1,1],points:[],fit:null,checks:[]};this.pending=null;this.persist();this.message('通道映射已保存。接下来采集至少 5 个位置。');this.render();
+    if(this.profile&&!confirm("重建映射会清除现有标定和九点进度，继续吗？"))return;this.resetGrid();this.profile={uid:this.uid,id:new Date().toISOString(),confirmed:true,map,gains:[1,1,1,1],points:[],fit:null,checks:[]};this.pending=null;this.persist();this.message('通道映射已保存。接下来采集至少 5 个位置。');this.render();
    }catch(e){this.message(e.message);}
   };
   el('capture-calibration').onclick=()=>this.begin('fit');
@@ -308,9 +350,24 @@ window.ArmorCalibration=class{
   };
   el('import-calibration').onchange=async()=>{
    try{if(!this.uid)throw Error('先连接目标设备');const file=el('import-calibration').files[0];if(!file)return;if(file.size>100000)throw Error('标定文件过大');
-    const p=this.validate(JSON.parse(await file.text()),this.uid);this.profile=p;this.pending=null;this.persist();this.render();this.message('已导入与当前芯片 UID 匹配的标定。');
+    const p=this.validate(JSON.parse(await file.text()),this.uid);this.resetGrid();this.profile=p;this.pending=null;this.persist();this.render();this.message('已导入与当前芯片 UID 匹配的标定。');
    }catch(e){this.message(e.message);}el('import-calibration').value='';
   };
+ }
+ resetGrid(){this.draft={};this.target=0;this.note('新九点在启用后才替换原标定。请在本页完成，刷新会清除未启用的进度。');}
+ note(s){this.el('hint').textContent=s;}
+ drawGrid(){
+  const ready=this.pending?.kind==='grid',n=Object.keys(this.draft).length,el=this.el;
+  el('targets').replaceChildren(...[1,2,3,4,0,5,6,7,8].map(i=>{
+   const b=document.createElement('button');
+   b.textContent=(this.draft[i]?'✓ ':'')+(i+1)+' '+this.grid[i][2];
+   b.className=i===this.target?(ready?'armed':'next'):this.draft[i]?'done':'';
+   b.onclick=()=>{this.pending=null;this.target=i;this.drawGrid();this.note('已选位置，按空格或点击开始。');el('arm').focus();};
+   return b;
+  }));
+  const t=this.grid[this.target];
+  el('guide').textContent=n+' / 9 已采集 · '+(t?(ready?'请敲':'下一点')+' '+(this.target+1)+' '+t[2]+'（'+[t[0]?(t[0]<0?'左':'右')+' 4 cm':'',t[1]?(t[1]>0?'上':'下')+' 4 cm':''].filter(Boolean).join('，').replace(/^$/,'板面中心')+'）':'九点已齐');
+  el('arm').textContent=ready?'暂停采集':t?'开始采集此点':'拟合并启用九点定位';
  }
  message(s){this.el('calibration-message').textContent=s;}
  validate(p,uid){
@@ -320,13 +377,13 @@ window.ArmorCalibration=class{
   return {...p,fit:p.fit?ArmorWired.fit(p.points):null,checks:Array.isArray(p.checks)?p.checks.slice(-100):[]};
  }
  attach(uid){
-  if(this.uid===uid)return;this.uid=uid;this.profile=null;this.pending=null;this.validation=null;
+  if(this.uid===uid)return;this.resetGrid();this.uid=uid;this.profile=null;this.pending=null;this.validation=null;
   try{const p=JSON.parse(localStorage.getItem(this.prefix+uid)||'null');if(p)this.profile=this.validate(p,uid);}catch{this.message('旧标定不可用，请重新采集。');}
   [0,1,2,3].forEach(i=>this.el('map-'+i).value=String(this.profile?.map[i]??i));
   this.el('mapping-confirm').checked=!!this.profile;this.render();
  }
  get(uid){return this.uid===uid?this.profile:null;}
- disconnect(){this.pending=null;}
+ disconnect(){if(this.pending){this.pending=null;this.drawGrid();this.note("设备已断开，采集暂停。");}}
  begin(kind){
   try{
    if(!this.profile?.confirmed)throw Error('先保存已核对的通道映射');
@@ -339,6 +396,15 @@ window.ArmorCalibration=class{
  }
  event(e){
   const p=this.pending;if(!p||e.source!=='UART'||e.protocol!==2||p.uid!==e.uid)return;
+  if(p.kind==='grid'){
+   if(!(e.flags&1)||(e.flags&124))return this.note('信号无效，未计入。请在原点位再敲一次。');
+   const feature=ArmorWired.feature(e.weight,this.profile.map,this.profile.gains);
+   if(!feature)return this.note('信号不足或方向异常，未计入。请检查映射后重试。');
+   const [x,y]=this.grid[p.index];
+   this.draft[p.index]={x,y,feature,samples:[feature]};
+   this.last=p.index;this.pending=null;this.target=this.grid.findIndex((_,i)=>!this.draft[i]);
+   this.drawGrid();this.note('已记录'+this.grid[p.index][2]+(this.target<0?'。可点击任一格重采，或启用定位。':'。移到下一点，准备好再按空格或点开始。'));return;
+  }
   if(!(e.flags&1)||(e.flags&124)){this.message('这次信号不适合标定：'+e.quality+'。请继续敲击。');return;}
   const feature=ArmorWired.feature(e.weight,this.profile.map,this.profile.gains);
   if(!feature){this.message('四路极性或负载不适合定位，请核对传感器接线和归零。');return;}
@@ -359,11 +425,12 @@ window.ArmorCalibration=class{
  persist(){try{localStorage.setItem(this.prefix+this.uid,JSON.stringify(this.profile));}catch{this.message('无法保存标定，请导出备份。');}}
  update(f,online){
   this.live=!!online&&!!f&&f.protocol===2;
-  if(this.live)this.attach(f.uid);else this.pending=null;
+  if(this.live)this.attach(f.uid);else if(this.pending)this.disconnect();
   this.el('calibration-state').textContent=!this.live?'等待 V0.2 真实设备':this.profile?.fit?'已启用实物标定估算':'位置未标定';
   this.el('wired-health').textContent=!this.live?'设备状态待接收':(ArmorWired.quality(f.flags)||'采样就绪')+' · 设备丢事件 '+f.eventDrops+' · 采样间断 '+f.sampleGaps;
  }
  render(){
+  this.drawGrid();
   this.el('calibration-uid').textContent=this.uid||'未连接';
   this.el('calibration-points').textContent=(this.profile?.points||[]).map((p,i)=>(i+1)+'. X '+p.x+' / Y '+p.y+' mm').join('\n')||'暂无实物标定点';
   this.el('calibration-fit').textContent=this.profile?.fit?'训练点拟合 RMS '+this.profile.fit.rmse.toFixed(2)+' mm · 请独立验证':'未拟合，真实数据不显示毫米坐标';
@@ -510,6 +577,12 @@ $('clear-chart').onclick=()=>{model.series=[];frozenSeries=[];toast('曲线已�
 $('heat-history').onclick=()=>{heatMode='history';selected=null;drawHeat();};$('heat-latest').onclick=()=>{heatMode='latest';selected=null;drawHeat();};
 $('history-source').onchange=()=>{page=0;renderEvents=-1;renderHistory();};
 $('prev-page').onclick=()=>{page--;renderHistory();};$('next-page').onclick=()=>{page++;renderHistory();};
+let countBase=null;
+$('reset-count').onclick=()=>{
+ if(source==='OFFLINE')return;
+ countBase={source,session:model.session,value:model.count};
+ $('hit-count').textContent='0';
+};
 $('clear-history').onclick=()=>$('clear-dialog').showModal();$('cancel-clear').onclick=()=>$('clear-dialog').close();
 $('confirm-clear').onclick=()=>{model.clearEvents();selected=null;page=0;save();renderEvents=-1;renderAll();$('clear-dialog').close();toast('历史记录及热区已清空；击打计数保留');};
 $('export-csv').onclick=()=>{const list=filteredEvents();if(!list.length){toast('当前筛选没有可导出的记录');return;}const blob=new Blob([C.csv(list)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`LQL_Armor_${$('history-source').value}_${new Date().toISOString().replace(/[:.]/g,'-')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);toast(`已导出 ${list.length} 条记录，来源已写入 CSV`);};
@@ -547,7 +620,11 @@ function renderAll(){
  calibration.update(source==='UART'?wired.status:null,live&&source==='UART');
  $('wired-event-info').textContent=model.lastHit?.protocol===2?'#'+model.lastHit.hit+' · 峰值时刻 '+model.lastHit.timestamp+' ms · 间隔 '+fmt(model.lastHit.interval,0)+' ms · 持续 '+model.lastHit.duration+' ms':'等待独立击打事件';
  $('wired-quality').textContent=model.lastHit?.protocol===2?model.lastHit.quality:'';
- $('clock').textContent=time(now);$('hit-count').textContent=source==='OFFLINE'?'—':model.count;$('current-power').textContent=fmt(f?.power);$('last-peak').textContent=fmt(model.lastHit?.peak);$('max-peak').textContent=fmt(model.events.filter(e=>e.source===source&&e.peak!==null).reduce((m,e)=>m===null?e.peak:Math.max(m,e.peak),null));$('last-time').textContent=model.lastHit?time(model.lastHit.time)+' · '+model.lastHit.level:'等待首次击打';
+ $('clock').textContent=time(now);if(countBase&&(countBase.source!==source||countBase.session!==model.session||model.count<countBase.value))countBase=null;
+ $('reset-count').disabled=source==='OFFLINE';
+ $('hit-count').textContent=source==='OFFLINE'?'—':model.count-(countBase?.value??0);
+ $('count-info').textContent=countBase?'本轮计数 · 原始 '+model.count:'当前会话 / 设备计数';
+ $('current-power').textContent=fmt(f?.power);$('last-peak').textContent=fmt(model.lastHit?.peak);$('max-peak').textContent=fmt(model.events.filter(e=>e.source===source&&e.peak!==null).reduce((m,e)=>m===null?e.peak:Math.max(m,e.peak),null));$('last-time').textContent=model.lastHit?time(model.lastHit.time)+' · '+model.lastHit.level:'等待首次击打';
  $('sample-rate').textContent=demo?'50 Hz · 模拟':source==='CAN'?'— · 仅计数':f?.sampleRate?f.sampleRate+' Hz · 上报':'— · 未上报';
  $('rx-status').textContent=demo?(paused?'模拟暂停':'本机模拟'):live?'有效帧接收中':transport.port?'等待 / 数据超时':'离线';$('receive-rate').textContent=`接收 ${paused?0:Math.round(model.rate(now))} 帧/s${demo?' · 模拟':''}`;$('invalid-frames').textContent=model.invalid;
  for(let i=0;i<4;i++){$('weight-'+i).textContent=fmt(f?.weight[i]);$('adc-'+i).textContent='ADC '+(f?.adc[i]??'—');$('bar-'+i).style.width=Math.min(100,Math.max(0,(f?.weight[i]??0)/100*100))+'%';}
