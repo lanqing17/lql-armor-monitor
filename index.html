@@ -43,10 +43,12 @@
 
 #diagnosis{margin:20px 0;scroll-margin-top:10px}#diagnosis .panel-head,.diag-tools,.diag-info{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.diag-tools{padding:14px 18px}.diag-tools b{margin-left:auto;color:var(--cyan);font-size:12px}.diag-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,28%);gap:16px;padding:0 18px}.diag-body>div{min-width:0}#adc-scope{display:block;background:#0b151f;width:100%;height:300px;border-radius:7px;cursor:crosshair}#adc-readout{color:var(--cyan);line-height:1.9;min-height:38px;padding-top:9px}.diag-info,.diag-help,.diag-log p{color:#9aafbf;font-size:12px;line-height:1.8}.diag-info{justify-content:space-between}.diag-help{padding:12px 18px;margin:10px 0 0;border-top:1px solid var(--border)}.diag-log{border-left:1px solid var(--border);padding-left:16px}.diag-log p{margin:6px 0}#adc-notes{overflow:auto;max-height:295px;display:grid;gap:5px}#adc-notes button{font-size:12px;line-height:1.6;text-align:left}#adc-notes:empty:before{content:"等待关键采样";color:var(--muted)}@media(max-width:1040px){.diag-body{grid-template-columns:minmax(0,1fr)}.diag-log{border:0;padding:0}.diag-tools b{margin:0}}
 
+.connection-details div[hidden]{display:none} #connection-message{overflow-wrap:anywhere} #connection-panel .field select{min-width:0}
+
 </style><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiByeD0iOCIgZmlsbD0iIzEwMjQyYiIvPjxwYXRoIGQ9Ik0xMSA4djI1aDIwdi03SDE4Vjh6IiBmaWxsPSIjNWRkYmQwIi8+PC9zdmc+DQo=" type="image/svg+xml"></head>
 <body>
 <aside class="rail"><a class="brand" href="#"><span class="brand-icon">L</span><span>LQL<span class="brand-small">ENGINEERING LAB</span></span></a><div class="rail-label">WORKSPACE / 工作台</div><a class="nav active" href="#monitor"><span>◈</span> 实时监测 <i>01</i></a><a class="nav" href="#diagnosis"><span>∿</span> 原始波形 <i>ADC</i></a><a class="nav" href="#history"><span>▤</span> 受击记录 <i id="nav-count">0</i></a><button class="nav" id="geometry-info"><span>⌖</span> 模型与坐标</button><button class="nav" id="web-help"><span>▧</span> 使用说明</button><div class="rail-bottom"><div class="hardware-icon">▱</div><b>HANDHELD ARMOR</b><p>STM32 · 四通道应变采集</p><span class="tag">1217 / DIAG</span><hr><p>所有受力显示均为相对量<br>未经力值标定</p></div></aside>
-<div class="workspace" id="monitor"><header><div><div class="eyebrow">ARMOR IMPACT MONITORING SYSTEM</div><h1>LQL Armor Monitor <span>1217 诊断版</span></h1></div><div class="header-right"><span id="source-badge" class="badge demo">● DEMO / SIMULATED</span><span class="clock" id="clock">--:--:--</span></div></header>
+<div class="workspace" id="monitor"><header><div><div class="eyebrow">ARMOR IMPACT MONITORING SYSTEM</div><h1>LQL Armor Monitor <span>1217 诊断版 · 串口增强</span></h1></div><div class="header-right"><span id="source-badge" class="badge demo">● DEMO / SIMULATED</span><span class="clock" id="clock">--:--:--</span></div></header>
 <div class="mode-banner" id="mode-banner"><span class="status-dot"></span><b>模拟演示正在运行</b><span>数据由本机生成 · 未连接真实设备</span><button id="pause-demo">暂停模拟</button></div>
 <main>
 <div class="section-heading"><h2>实时概览 <span>LIVE OVERVIEW</span></h2><span class="muted" id="session-label">SESSION 001 · DEMO</span></div>
@@ -65,7 +67,7 @@
 </section>
 <section class="panel chart-panel"><div class="panel-head"><h2><span class="section-number">02</span> 实时受力曲线</h2><div class="chart-actions"><select id="curve-mode" aria-label="曲线通道"><option value="total">总受力 Power</option><option value="channels">四路独立信号</option></select><button id="pause-chart" title="仅冻结曲线，采集继续">冻结曲线</button><button id="clear-chart">清空曲线</button></div></div><div class="chart-legend" id="chart-legend"><span class="cyan">● Power</span><span>相对量 · 最近 20 秒</span><span id="chart-status">LIVE</span></div><canvas id="waveform" role="img" aria-label="最近二十秒的实时受力曲线"></canvas><div class="chart-bottom"><span id="chart-peak">可视窗口峰值 —</span><span id="receive-rate">接收 0 帧/s</span></div></section>
 </div><aside class="right-column">
-<section class="panel device-panel" id="connection-panel"><div class="panel-head"><h2>设备连接</h2><span id="device-state" class="tag">DEMO</span></div><label class="field">数据来源<select id="source" aria-label="数据来源"><option value="DEMO">DEMO · 模拟数据</option><option value="UART" selected>UART · 有线真实数据</option><option value="CAN">CAN · SLCAN 计数接收</option><option value="OFFLINE">OFFLINE · 离线查看</option></select></label><label class="field">UART 协议<select id="uart-format"><option value="binary">诊断版 / V0.2 二进制</option><option value="json">V0.1 JSON · 兼容</option></select></label><label class="field">串口 / 已授权设备<select id="ports" aria-label="已授权串口" disabled><option value="">选择串口…</option></select></label><div class="button-row"><button id="choose-port" disabled>选择串口</button><button id="connect" disabled class="primary">连接设备</button><button id="disconnect" disabled>断开</button></div><div class="connection-details"><div><span>通信设置</span><b>115200 · 8N1</b></div><div><span>设备采样率</span><b id="sample-rate">50 Hz <small>模拟</small></b></div><div><span>有效数据接收</span><b id="rx-status">本机模拟</b></div><div><span>无效帧</span><b id="invalid-frames">0</b></div></div><p><a href="#diagnosis" class="cyan">查看原始波形与未触发原因 ↓</a></p><p class="device-note" id="device-note">真实数据需要配套诊断固件及 USB 转 TTL。DEMO 为模拟。</p><p id="connection-message" role="status" aria-live="polite"></p></section>
+<section class="panel device-panel" id="connection-panel"><div class="panel-head"><h2>设备连接</h2><span id="device-state" class="tag">DEMO</span></div><label class="field">数据来源<select id="source" aria-label="数据来源"><option value="DEMO">DEMO · 模拟数据</option><option value="UART" selected>UART · 有线 / 蓝牙串口</option><option value="CAN">CAN · SLCAN 计数接收</option><option value="OFFLINE">OFFLINE · 离线查看</option></select></label><label class="field">UART 协议<select id="uart-format"><option value="binary">诊断版 / V0.2 二进制</option><option value="json">V0.1 JSON · 兼容</option></select></label><label class="field">串口 / 已授权设备<select id="ports" aria-label="已授权串口" disabled><option value="">选择串口…</option></select></label><div class="button-row"><button id="choose-port" disabled>选择串口</button><button id="connect" disabled class="primary">连接设备</button><button id="disconnect" disabled>断开</button></div><div class="connection-details"><div><span>通信设置</span><b>115200 · 8N1</b></div><div><span>设备采样率</span><b id="sample-rate">50 Hz <small>模拟</small></b></div><div><span>有效数据接收</span><b id="rx-status">本机模拟</b></div><div id="byte-row"><span>收到字节</span><b id="rx-bytes">0 B</b></div><div id="frame-row"><span>有效帧 / 恢复次数</span><b id="rx-frames">0 / 0</b></div><div><span>解析异常</span><b id="invalid-frames">0</b></div></div><p><a href="#diagnosis" class="cyan">查看原始波形与未触发原因 ↓</a></p><p class="device-note" id="device-note">真实数据需要配套诊断固件及 USB 转 TTL。DEMO 为模拟。</p><p id="connection-message" role="status" aria-live="polite"></p></section>
 <section class="panel calibration-panel"><div class="panel-head"><h2>实物定位标定</h2><span class="tag">WIRED</span></div><p id="calibration-state">等待真实设备</p><button id="open-calibration" class="primary">通道映射与位置标定</button><p class="tiny" id="wired-health">设备状态待接收</p><p class="tiny" id="wired-event-info">等待独立击打事件</p><p class="tiny" id="wired-quality"></p></section>
 <section class="panel demo-panel" id="demo-panel"><div class="panel-head"><h2>模拟控制</h2><label class="switch"><input id="auto-hit" type="checkbox" checked>随机击打</label></div><label class="field">演示方式<select id="demo-mode" aria-label="演示方式"><option value="hit">点按击打</option><option value="trace">按住划线 · DEMO</option></select></label><div class="trace-toolbar" id="trace-toolbar" hidden><span id="trace-status">0 笔 · 0 个轨迹点</span><button id="clear-traces">清空轨迹</button></div><label class="slider-label" for="strength">击打力度 <output id="strength-value">85</output></label><input type="range" id="strength" min="15" max="180" value="85"><div class="range-labels"><span>轻击</span><span>中击</span><span>重击</span></div><div class="xy-inputs"><label>X / mm<input id="target-x" type="number" value="0" step="1"></label><label>Y / mm<input id="target-y" type="number" value="0" step="1"></label></div><button id="manual-hit" class="primary hit-button">⌖ &nbsp; 触发一次击打</button><p class="tiny" id="target-note">模拟负载分布仅用于界面演示。可切换“按住划线”测试连续轨迹。</p></section>
 <section class="panel sensor-panel"><div class="panel-head"><h2>四路传感器</h2><span class="muted">RELATIVE</span></div><div id="sensor-values"></div><div class="sensor-foot">原始 ADC / 相对 Weight<br><span>通道编号从 ADC[0] 开始</span></div></section>
@@ -84,6 +86,7 @@
 <footer><span><i class="status-dot"></i> LQL ARMOR MONITOR <b>V0.2</b></span><span>浏览器本地记录 &nbsp; / &nbsp; Power ≠ N · Fx / Fy ≠ mm</span></footer>
 <dialog id="web-help-dialog"><div class="panel-head"><h2>1217 诊断版 · 采集说明</h2><button id="close-web-help">关闭</button></div><div class="dialog-body">
 <h3>01　采集</h3><p>请用 Chrome 或 Edge 打开此页，选择 UART 和诊断版二进制协议。板子上电时保持静止。选择串口后点击连接设备。配套诊断固件输出每秒 1000 组四路原始数值，串口仍为 115200 8N1。旧固件只能显示原有遥测与历史。</p>
+<h3>蓝牙串口</h3><p>选择 JDY-31-SPP 或 Windows 传出串口，确认模块与装甲板间 UART 已配置为 115200、8N1。打开端口后观察收到的字节和有效帧。字节持续为 0 时检查配对、供电和接线。字节增长但没有有效帧时核对协议和模块波特率。可恢复的读取错误会自动重试，连续五次重试仍无有效帧且再次报错时停止。设备掉线后请手动重新连接。</p>
 <h3>02　核对</h3><p>使用左侧原始波形入口，在问题区域和正常区域分别单次轻敲。点击采样记录查看当时四路读数和判定原因。Power 大于 30 时请求黄灯，重复越阈会刷新亮灯时间。25 ms 内、事件未结束或等待释放时可亮灯但不新增计数。标记代表软件请求，不能证明灯珠实测状态。</p>
 <h3>03　保存</h3><p>自动保留最近 120,000 组。冻结视图不停止采集，可单独导出冻结段。每测完一组请导出原始 CSV。刷新会清空波形。历史表另存逐击结果。没有记录的时间段不能判断是否发生击打。</p>
 </div></dialog></main></div>
@@ -350,25 +353,51 @@ function quality(flags){
 }
 class Receiver{
  constructor(model,getProfile=()=>null){this.m=model;this.getProfile=getProfile;this.reset();}
- reset(){this.baseline=null;this.recent=[];this.eventFrames=0;this.telemetryFrames=0;this.uid=null;this.boot=null;this.seq=null;this.seen=new Set();this.packetGaps=0;this.lastEvent=null;this.anchor=null;this.status=null;}
+ reset(){this.baseline=null;this.recent=[];this.eventFrames=0;this.telemetryFrames=0;this.uid=null;this.boot=null;this.seq=null;this.seen=new Set();this.packetGaps=0;this.lastEvent=null;this.anchor=null;this.status=null;this.breakPending=false;}
+ // Keep the device clock for measurements. Only the projection onto the PC
+ // chart moves when a stalled radio delivers an old batch or catches up.
+ project(timestamp,now){
+  const a=this.anchor;
+  if(!a){this.anchor={device:timestamp,pc:now,arrival:now};return now;}
+  const dt=(timestamp-a.device)|0; // signed difference across uint32 rollover
+  const predicted=a.pc+dt;
+  const stalled=now-a.arrival>=3000;
+  if(stalled||now<a.arrival)this.breakPending=true;
+  // A delayed peak may predate the most recent telemetry. It must not
+  // move the clock backwards or cause a fresh session.
+  if(dt<0)return Math.min(now,predicted);
+  let time=predicted;
+  if(now-predicted>=3000){
+   time=now;
+   this.breakPending=true;
+  }else if(predicted>now){
+   // Coalesced packets can arrive together. Slide the plotted window back
+   // as a unit so samples retain their spacing. Frozen snapshots stay intact.
+   const offset=now-predicted;
+   this.m.series=this.m.series.map(s=>({...s,time:s.time+offset}));
+   time=now;
+  }
+  this.anchor={device:timestamp,pc:time,arrival:now};
+  return time;
+ }
  ingest(f,now=Date.now()){
   this.replaced=null;const m=this.m,delta=this.seq===null?1:(f.seq-this.seq)>>>0;
   if(this.uid===f.uid&&this.boot===f.boot&&delta===0)return false;
   if(this.uid!==null&&(this.uid!==f.uid||this.boot!==f.boot||delta>=0x80000000)){
    m.start('UART');this.reset();m.notice='设备重启 / 计数复位 / 身份变化，已开始新会话';
-  }else if(this.seq!==null&&delta>1){this.packetGaps+=delta-1;m.notice='通信丢帧：'+this.packetGaps+'；不补造击打事件';}
+  }else if(this.seq!==null&&delta>1){this.packetGaps+=delta-1;this.breakPending=true;m.notice='通信丢帧：'+this.packetGaps+'；不补造击打事件';}
   if(f.protocol===3&&f.type==='event'){
    f.eventDrops=this.status?.eventDrops??0;f.sampleGaps=this.status?.sampleGaps??0;
   }
   this.uid=f.uid;this.boot=f.boot;this.seq=f.seq;this.status=f;
-  if(!this.anchor)this.anchor={device:f.timestamp,pc:now};
-  const eventTime=this.anchor.pc+((f.timestamp-this.anchor.device)|0);
-  if(f.type==='telemetry')this.anchor={device:f.timestamp,pc:eventTime};
   m.receivedAt=now;m.times.push(now);m.times=m.times.filter(t=>now-t<2000);m.count=Math.max(m.count,f.hit);
   if(f.type==='telemetry')m.current=f;
   if(f.type==='event'&&this.seen.has(f.hit))return false;
+  const eventTime=this.project(f.timestamp,now);
   if(f.flags&FLAG.READY){
-   m.series.push({time:eventTime,power:f.power,weight:f.weight});
+   const breakBefore=this.breakPending||!!(f.flags&FLAG.GAP)||!!(f.scans?.[0]?.flags&FLAG.GAP);
+   m.series.push({time:eventTime,timestamp:f.timestamp,breakBefore,power:f.power,weight:f.weight});
+   this.breakPending=false;
    m.series=m.series.filter(v=>now-v.time<20000).sort((a,b)=>a.time-b.time).slice(-4000);
   }
   const previousCount=this.baseline;
@@ -402,7 +431,9 @@ class Receiver{
   let pos=null,rough=null;
   try{pos=locate(f.weight,profile,f.uid);rough=pos?null:preview(f.weight,profile,f.uid);}
   catch{m.notice="定位失败，已保留四路数据";}
-  const interval=this.lastEvent===null?null:(f.timestamp-this.lastEvent)>>>0;this.lastEvent=f.timestamp;
+  const elapsed=this.lastEvent===null?null:(f.timestamp-this.lastEvent)|0;
+  const interval=elapsed!==null&&elapsed>=0?elapsed:null;
+  if(this.lastEvent===null||interval!==null)this.lastEvent=f.timestamp;
   const notes=[quality(f.flags),pos?'实物标定估算':rough?.label||'无可用四路受力',f.eventDrops?'设备累计丢事件 '+f.eventDrops:'',f.sampleGaps?'设备累计采样间断 '+f.sampleGaps:''];
   const record={rough,source:'UART',session:m.session,time:eventTime,receivedAt:now,timestamp:f.timestamp,hit:f.hit,x:pos?.x??null,y:pos?.y??null,peak:f.power,adc:f.adc,weight:f.weight,level:f.power<40?'轻击':f.power<100?'中击':'重击',quality:notes.filter(Boolean).join('；'),protocol:f.protocol,uid:f.uid,boot:f.boot,seq:f.seq,duration:f.duration,interval,flags:f.flags,calibration:pos?profile.id:null};
   const old=m.events.findLast(e=>e.session===m.session&&e.uid===f.uid&&e.countOnly&&e.hit===f.hit);
@@ -569,29 +600,85 @@ window.ArmorCalibration=class{
 };
 
 </script><script>
-/* Read-only Web Serial transport. Never sends commands to the STM32 or CAN bus. */
+/* Read-only Web Serial transport. No commands or control signals are sent. */
 window.ArmorSerial=class{
- constructor(onData,onState,onError){this.onData=onData;this.onState=onState;this.onError=onError;this.port=null;this.reader=null;this.task=null;this.closing=false;}
- async choose(){if(!navigator.serial)throw Error('当前浏览器不支持 Web Serial，请使用 Chrome / Edge 通过 HTTPS 网页或 localhost 打开');return navigator.serial.requestPort();}
+ constructor(onData,onState,onError){
+  this.onData=onData;this.onState=onState;this.onError=onError;
+  this.port=null;this.reader=null;this.task=null;this.closing=false;this.opening=false;
+  this.resetStats();
+ }
+ resetStats(){
+  this.stats={bytes:0,frames:0,recoveries:0,openedAt:0,lastByteAt:0,lastFrameAt:0,lastError:''};
+ }
+ async choose(){
+  if(!navigator.serial)throw Error('当前浏览器不支持 Web Serial，请使用 Chrome / Edge 通过 HTTPS 网页或 localhost 打开');
+  return navigator.serial.requestPort();
+ }
  async open(port,kind,format="binary"){
-  if(this.port)throw Error('请先断开当前连接');
-  await port.open({baudRate:115200,dataBits:8,stopBits:1,parity:'none',flowControl:'none'});
-  this.port=port;this.closing=false;this.onState('waiting');this.task=this.read(kind,format);
+  if(this.port||this.opening)throw Error('请先断开当前连接');
+  this.opening=true;this.resetStats();this.closing=false;
+  try{
+   await port.open({baudRate:115200,dataBits:8,stopBits:1,parity:'none',flowControl:'none',bufferSize:65536});
+   if(this.closing){await port.close();return;}
+   this.port=port;this.stats.openedAt=Date.now();this.onState('waiting');
+   this.task=this.read(kind,format);
+  }finally{this.opening=false;}
  }
  async read(kind,format){
-  const binary=new ArmorWired.BinaryParser(this.onData,this.onError);const decoder=new TextDecoder(),parser=new ArmorCore.LineParser(this.onData,this.onError);let canBuffer='';
+  const port=this.port,stats=this.stats;
+  let failures=0;
+  const accept=frame=>{
+   failures=0;stats.frames++;stats.lastFrameAt=Date.now();this.onData(frame);
+  };
   try{
-   this.reader=this.port.readable.getReader();
-   while(!this.closing){const {value,done}=await this.reader.read();if(done)break;
-    if(kind==="UART"&&format==="binary"){binary.push(value);continue;}
-    const chunk=decoder.decode(value,{stream:true});
-    if(kind==='UART')parser.push(chunk);
-    else{canBuffer+=chunk;if(canBuffer.length>4096){canBuffer='';this.onError(Error('CAN 接收缓冲区溢出'));}let n;while((n=canBuffer.search(/[\r\n]/))>=0){const line=canBuffer.slice(0,n);canBuffer=canBuffer.slice(n+1);if(!line)continue;try{const f=ArmorCore.decodeCan(line);if(f)this.onData(f);}catch(e){this.onError(e);}}}
+   let stream=port.readable;
+   if(!stream)throw Error('串口没有可读数据流');
+   while(!this.closing&&stream){
+    // Keep the same session and hit de-duplication. Never splice a partial frame across a read error.
+    const binary=new ArmorWired.BinaryParser(accept,this.onError);
+    const decoder=new TextDecoder(),parser=new ArmorCore.LineParser(accept,this.onError);
+    let canBuffer='',failure=null;
+    const reader=this.reader=stream.getReader();
+    try{
+     while(!this.closing){
+      let packet;
+      try{packet=await reader.read();}catch(e){failure=e;break;}
+      if(this.closing||packet.done)break;
+      const value=packet.value;
+      if(!value?.byteLength)continue;
+      stats.bytes+=value.byteLength;stats.lastByteAt=Date.now();
+      if(kind==='UART'&&format==='binary'){binary.push(value);continue;}
+      const chunk=decoder.decode(value,{stream:true});
+      if(kind==='UART'){parser.push(chunk);continue;}
+      canBuffer+=chunk;
+      if(canBuffer.length>4096){canBuffer='';this.onError(Error('CAN 接收缓冲区溢出'));}
+      let n;
+      while((n=canBuffer.search(/[\r\n]/))>=0){
+       const line=canBuffer.slice(0,n);canBuffer=canBuffer.slice(n+1);
+       if(!line)continue;
+       try{const f=ArmorCore.decodeCan(line);if(f)accept(f);}catch(e){this.onError(e);}
+      }
+     }
+    }finally{reader.releaseLock();this.reader=null;}
+    if(this.closing||!failure)break;
+    // Web Serial replaces readable after a non-fatal error. null indicates removal.
+    const next=port.readable;
+    if(!next||next===stream||++failures>5)throw failure;
+    stats.recoveries++;stats.lastError=failure.name||'ReadError';
+    this.onState('recovering');stream=next;
    }
-  }catch(e){if(!this.closing)this.onError(e);}
-  finally{this.reader?.releaseLock();this.reader=null;const p=this.port;this.port=null;try{await p?.close();}catch{}this.onState('offline');}
+  }catch(e){
+   if(!this.closing){stats.lastError=e.name||'ReadError';this.onError(e,'read');}
+  }finally{
+   try{await port.close();}catch{}
+   this.port=null;this.onState('offline');
+  }
  }
- async close(){this.closing=true;try{await this.reader?.cancel();}catch{}await this.task;this.task=null;this.onState('offline');}
+ async close(){
+  this.closing=true;
+  try{await this.reader?.cancel();}catch{}
+  await this.task;this.task=null;
+ }
 };
 
 </script><script>
@@ -810,33 +897,81 @@ const transport=new window.ArmorSerial(f=>{try{if(source==='UART'){if([2,3].incl
    }else calibration.note('本次只有计数，没有对应四路信号。记录已保存，当前格仍等待采集。');
   },180);
  }
-}}else model.ingest(f);}else if(source==='CAN')model.ingestCount(f);connection='online';$('connection-message').textContent='';}catch(e){onError(e);}},state=>{connection=state;renderControls();},onError);
-function onError(e){model.invalid++;$('connection-message').textContent=`接收异常：${e.message}`;}
+}}else model.ingest(f);}else if(source==='CAN')model.ingestCount(f);connection='online';$('connection-message').textContent='';}catch(e){onError(e);}},state=>{connection=state;if(state==='recovering'){wired.breakPending=true;$('connection-message').textContent='读取异常，已自动恢复监听，等待新数据。';}renderControls();},onError);
+function onError(e,kind){
+ if(kind!=='read')model.invalid++;
+ $('connection-message').textContent=kind==='read'?'串口读取中断，请重新连接 · '+e.message:'解析异常 · '+e.message;
+}
+function receiveStatus(now){
+ const st=transport.stats;
+ if(transport.opening&&!transport.port)return ['连接中','正在打开串口…'];
+ if(!transport.port)return ['离线','设备离线 · 未建立连接'];
+ if(connection==='online'&&now-model.receivedAt<3000)return ['有效帧接收中',source==='CAN'?'CAN 计数数据接收中':'串口遥测接收中'];
+ if(now-(st.lastByteAt||st.openedAt)>=3000){
+  return st.bytes?['数据中断','已超过 3 秒没收到字节 · 正在等待恢复']:['未收到字节','串口已打开 · 0 字节，请检查无线连接、供电和接线'];
+ }
+ if(connection==='recovering'&&!st.bytes)return ['正在恢复','串口读取已重启 · 等待有效帧'];
+ if(st.bytes&&now-(st.lastFrameAt||st.openedAt)>=1000)return ['数据未解析','已收到字节，未解析出新帧 · 请核对协议和模块串口波特率'];
+ return ['等待数据','串口已打开 · 等待有效数据'];
+}
 function renderControls(){
  const profile=calibration.get(wired.uid);const demo=source==='DEMO',real=source==='UART'||source==='CAN',open=!!transport.port;
  $('source-badge').textContent=demo?'● DEMO / SIMULATED':source==='OFFLINE'?'○ OFFLINE':`${connection==='online'?'●':'○'} ${source} / REAL ${connection==='online'?'DATA':'· 等待设备'}`;
  $('source-badge').className='badge '+(demo?'demo':connection==='online'?'real':'offline');
  $('mode-banner').classList.toggle('offline',!demo&&connection!=='online');
- $('mode-banner').querySelector('b').textContent=demo?(paused?'模拟演示已暂停':'模拟演示正在运行'):source==='OFFLINE'?'设备离线 · 历史可查看':connection==='online'?(source==='CAN'?'CAN 计数数据接收中':'串口遥测接收中'):open?'端口已打开 · 尚无有效数据':'设备离线 · 未建立连接';
+ $('mode-banner').querySelector('b').textContent=demo?(paused?'模拟演示已暂停':'模拟演示正在运行'):source==='OFFLINE'?'设备离线 · 历史可查看':transport.opening&&!open?'正在打开串口…':receiveStatus(Date.now())[1];
  $('mode-banner').querySelectorAll('span')[1].textContent=demo?'数据由本机生成 · 未连接真实设备':source==='CAN'?'当前固件只提供击打计数 · 无力值和位置':source==='UART'?'诊断版 · 连接后自动记录，原始波形见下方 ADC 面板':'当前值已清除 · 历史数据保留来源';
  $('pause-demo').hidden=!demo;$('pause-demo').textContent=paused?'恢复模拟':'暂停模拟';
  $('demo-panel').hidden=!demo;$('auto-hit').disabled=!demo||paused||traceMode;$('manual-hit').disabled=!demo||paused||traceMode||!!sim.pulse;
  $('demo-mode').disabled=!demo||paused; $('trace-toolbar').hidden=!traceMode;
  $('armor-map').classList.toggle('drawing-mode',demo&&traceMode&&!paused);
+ $('source').disabled=switching;
+ $('connect').textContent=transport.opening&&!open?'连接中…':!open&&transport.stats.openedAt?'重新连接':'连接设备';
  $('ports').disabled=!real||open||switching;$('choose-port').disabled=!real||open||switching;$('connect').disabled=!real||open||!chosenPort||switching;$('disconnect').disabled=!open||switching;
  $('uart-format').disabled=open||switching||source!=='UART';
  $('device-state').textContent=demo?'DEMO':connection==='online'?'ONLINE':open?'WAITING':'OFFLINE';
- $('device-note').textContent=demo?'真实数据需 V0.2 固件和 USB 转 TTL；此处为模拟。':source==='CAN'?'仅支持预先配置好的 SLCAN 串口适配器，115200bps。本软件被动接收，不发送总线配置命令。':'诊断版使用 USB 转 TTL：板 TXD → 适配器 RX，GND 共地。板上 USB-C 仅供电。';
+ $('byte-row').hidden=$('frame-row').hidden=!real;
+ $('rx-bytes').textContent=transport.stats.bytes.toLocaleString('zh-CN')+' B';
+ $('rx-frames').textContent=transport.stats.frames.toLocaleString('zh-CN')+' / '+transport.stats.recoveries;
+ $('device-note').textContent=demo?'模拟数据来自本机。':source==='CAN'?'仅支持预先配置好的 SLCAN 串口适配器，115200bps。本软件被动接收，不发送总线配置命令。':'蓝牙请选 JDY-31-SPP 或对应的传出串口。板 TXD 接模块 RX，共地。模块 UART 需设为 115200。USB 转 TTL 同样适用。';
  document.querySelectorAll('.sensor-row-top>span').forEach((el,i)=>el.textContent='CH'+i+' · '+(demo?G.sensors[i].label+' (模拟)':source==='UART'&&profile?.confirmed?G.sensors[profile.map.indexOf(i)].label:'位置待核对'));
  $('sensor-layer').querySelectorAll('text').forEach((el,i)=>el.textContent='S'+(i+1)+' / '+(demo?'CH'+i:source==='UART'&&profile?.confirmed?'CH'+profile.map[i]:'待映射'));
  $('session-label').textContent=`SESSION ${String(model.session).padStart(3,'0')} · ${source}`;
 }
-async function refreshPorts(){if(!navigator.serial)return;ports=await navigator.serial.getPorts();$('ports').replaceChildren(new Option('选择串口…',''));ports.forEach((p,i)=>{const info=p.getInfo();$('ports').add(new Option(`端口 ${i+1}${info.usbVendorId?' · USB '+info.usbVendorId.toString(16).toUpperCase():''}`,String(i)));});const i=ports.indexOf(chosenPort);$('ports').value=i<0?'':String(i);}
+async function refreshPorts(){
+ if(!navigator.serial)return;
+ ports=await navigator.serial.getPorts();
+ if(chosenPort&&!ports.includes(chosenPort))ports.push(chosenPort);
+ $('ports').replaceChildren(new Option('选择串口…',''));
+ ports.forEach((p,i)=>{
+  const info=p.getInfo();
+  const type=info.bluetoothServiceClassId?'蓝牙串口':info.usbVendorId?'USB '+info.usbVendorId.toString(16).toUpperCase():'系统串口';
+  $('ports').add(new Option(type+' · 端口 '+(i+1),String(i)));
+ });
+ const i=ports.indexOf(chosenPort);$('ports').value=i<0?'':String(i);
+}
 $('ports').onchange=()=>{chosenPort=$('ports').value===''?null:ports[Number($('ports').value)];renderControls();};
 $('choose-port').onclick=async()=>{try{chosenPort=await transport.choose();await refreshPorts();$('connection-message').textContent='串口已选择，尚未打开';}catch(e){$('connection-message').textContent=e.name==='NotFoundError'?'已取消选择串口':e.message;}renderControls();};
-$('connect').onclick=async()=>{switching=true;renderControls();try{model.start(source);wired.reset();selected=null;renderEvents=-1;AdcReview.connect();await transport.open(chosenPort,source,$('uart-format').value);}catch(e){$('connection-message').textContent='连接失败：'+e.message;connection='offline';}finally{switching=false;renderControls();}};
-$('disconnect').onclick=async()=>{await transport.close();calibration.disconnect();model.current=null;model.times=[];renderControls();toast('设备已断开，历史记录已保留');};
-$('source').onchange=async()=>{endTrace();traceStrokes=[];traceDirty=true;switching=true;$('source').disabled=true;await transport.close();source=$('source').value;model.start(source);wired.reset();calibration.disconnect();sim=new C.Simulator(G.sensors);sim.auto=$('auto-hit').checked&&!traceMode;paused=false;chartFrozen=false;selected=null;page=0;renderEvents=-1;connection='offline';$('connection-message').textContent='';$('pause-chart').textContent='冻结曲线';try{await refreshPorts();}catch(e){$('connection-message').textContent=e.message;}switching=false;$('source').disabled=false;renderControls();renderAll();};
+$('connect').onclick=async()=>{
+ if(switching||!chosenPort||transport.port)return;
+ switching=true;$('connection-message').textContent='';
+ try{
+  model.start(source);wired.reset();selected=null;renderEvents=-1;AdcReview.connect();
+  chartFrozen=false;frozenSeries=[];$('pause-chart').textContent='冻结曲线';
+  const opening=transport.open(chosenPort,source,$('uart-format').value);
+  renderControls();await opening;
+ }catch(e){
+  $('connection-message').textContent='串口未打开 · 请检查设备供电、蓝牙连接或端口占用。'+e.message;
+  connection='offline';
+ }finally{switching=false;renderControls();}
+};
+$('disconnect').onclick=async()=>{
+ switching=true;renderControls();
+ try{await transport.close();calibration.disconnect();model.current=null;model.times=[];
+  $('connection-message').textContent='';toast('设备已断开，历史记录已保留');
+ }finally{switching=false;renderControls();}
+};
+$('source').onchange=async()=>{endTrace();traceStrokes=[];traceDirty=true;switching=true;$('source').disabled=true;await transport.close();source=$('source').value;transport.resetStats();model.start(source);wired.reset();calibration.disconnect();sim=new C.Simulator(G.sensors);sim.auto=$('auto-hit').checked&&!traceMode;paused=false;chartFrozen=false;selected=null;page=0;renderEvents=-1;connection='offline';$('connection-message').textContent='';$('pause-chart').textContent='冻结曲线';try{await refreshPorts();}catch(e){$('connection-message').textContent=e.message;}switching=false;$('source').disabled=false;renderControls();renderAll();};
 if(navigator.serial)navigator.serial.addEventListener('disconnect',e=>{if(e.target!==transport.port&&e.port!==transport.port)return;transport.close();model.current=null;connection='offline';renderControls();});
 $('pause-demo').onclick=()=>{endTrace();paused=!paused;renderControls();};
 $('auto-hit').onchange=()=>{sim.auto=$('auto-hit').checked;sim.next=sim.time+1400;};
@@ -960,8 +1095,35 @@ function drawChart(){
  for(let i=0;i<=4;i++){const v=bottom+(top-bottom)*i/4,y=py(v);c.strokeStyle='#263541';c.beginPath();c.moveTo(left,y);c.lineTo(right,y);c.stroke();c.fillStyle='#6f8a9c';c.fillText(v.toFixed(0),7,y+3);}
  for(let i=0;i<=4;i++){const x=left+(right-left)*i/4;c.fillStyle='#5f7c8e';c.fillText(i===4?'现在':`−${20-i*5}s`,x-7,h-7);}
  const cols=mode==='total'?['#5ddbd0']:colors;
- cols.forEach((col,i)=>{if(!data.length)return;c.strokeStyle=col;c.lineWidth=1.7;c.beginPath();let prev=null;data.forEach(s=>{const x=px(s.time),y=py(mode==='total'?s.power:s.weight[i]);if(prev===null||s.time-prev>250)c.moveTo(x,y);else c.lineTo(x,y);prev=s.time;});c.stroke();if(mode==='total'&&data.length>1){const gradient=c.createLinearGradient(0,upper,0,lower);gradient.addColorStop(0,'#5ddbd025');gradient.addColorStop(1,'#5ddbd000');c.lineTo(px(data.at(-1).time),py(0));c.lineTo(px(data[0].time),py(0));c.closePath();c.fillStyle=gradient;c.fill();}});
- for(const e of model.events.filter(e=>e.source===source&&e.session===model.session&&e.time<=now&&now-e.time<20000)){const x=px(e.time);c.fillStyle='#f7c574';c.beginPath();c.moveTo(x-3,upper-7);c.lineTo(x+3,upper-7);c.lineTo(x,upper-2);c.fill();}
+ // Draw and fill each continuous interval separately; a gap must stay empty.
+ const segments=[];
+ for(const point of data){
+  if(!segments.length||point.breakBefore||point.time-segments.at(-1).at(-1).time>250)segments.push([]);
+  segments.at(-1).push(point);
+ }
+ const gradient=c.createLinearGradient(0,upper,0,lower);
+ gradient.addColorStop(0,'#5ddbd025');gradient.addColorStop(1,'#5ddbd000');
+ cols.forEach((col,i)=>{
+  c.strokeStyle=col;c.lineWidth=1.7;
+  for(const part of segments){
+   c.beginPath();
+   part.forEach((s,k)=>{
+    const x=px(s.time),y=py(mode==='total'?s.power:s.weight[i]);
+    if(k)c.lineTo(x,y);else c.moveTo(x,y);
+    if(part.length===1){c.fillStyle=col;c.fillRect(x-1,y-1,2,2);}
+   });
+   c.stroke();
+   if(mode==='total'&&part.length>1){
+    c.lineTo(px(part.at(-1).time),py(0));c.lineTo(px(part[0].time),py(0));c.closePath();c.fillStyle=gradient;c.fill();
+   }
+  }
+ });
+ const plotted=new Map(data.filter(s=>s.timestamp!=null).map(s=>[s.timestamp,s.time]));
+ for(const e of model.events){
+  if(e.source!==source||e.session!==model.session||e.time>now)continue;
+  const eventAt=plotted.get(e.timestamp)??e.time;
+  if(now-eventAt>=20000||eventAt>now)continue;
+  const x=px(eventAt);c.fillStyle='#f7c574';c.beginPath();c.moveTo(x-3,upper-7);c.lineTo(x+3,upper-7);c.lineTo(x,upper-2);c.fill();}
  $('chart-legend').innerHTML=(mode==='total'?'<span class="cyan">● Power</span>':colors.map((col,i)=>`<span style="color:${col}">● CH${i}</span>`).join(''))+'<span>相对量 · 最近 20 秒（V0.2：遥测＋事件峰值）</span><span>'+ (chartFrozen?'FROZEN':source==='OFFLINE'?'OFFLINE':'LIVE')+'</span>';
  $('chart-peak').textContent=`可视窗口峰值 ${data.length?fmt(Math.max(...values)):'—'}`;
 }
@@ -986,7 +1148,7 @@ function renderAll(){
  }
  if(feedback.textContent!==reason)feedback.textContent=reason;
  feedback.hidden=!reason;
- const now=Date.now(),demo=source==='DEMO';if(!demo&&transport.port&&now-model.receivedAt>3000&&connection==='online'){connection='waiting';$('connection-message').textContent='超过 3 秒没有有效数据，设备已离线 / 数据超时';}
+ const now=Date.now(),demo=source==='DEMO';if(!demo&&transport.port&&now-model.receivedAt>=3000&&connection==='online')connection='waiting';
  const live=demo||connection==='online'&&now-model.receivedAt<3000,f=live?model.current:null;
  calibration.update(source==='UART'?wired.status:null,live&&source==='UART');
  $('wired-event-info').textContent=model.lastHit?.countOnly?model.lastHit.quality:[2,3].includes(model.lastHit?.protocol)?'#'+model.lastHit.hit+' · 峰值时刻 '+model.lastHit.timestamp+' ms · 间隔 '+fmt(model.lastHit.interval,0)+' ms · 持续 '+model.lastHit.duration+' ms':'等待独立击打事件';
@@ -997,7 +1159,7 @@ function renderAll(){
  $('count-info').textContent=countBase?'本轮计数 · 原始 '+model.count:'当前会话 / 设备计数';
  $('current-power').textContent=fmt(f?.power);$('last-peak').textContent=fmt(model.lastHit?.peak);$('max-peak').textContent=fmt(model.events.filter(e=>e.source===source&&e.peak!==null).reduce((m,e)=>m===null?e.peak:Math.max(m,e.peak),null));$('last-time').textContent=model.lastHit?time(model.lastHit.time)+' · '+model.lastHit.level:'等待首次击打';
  $('sample-rate').textContent=demo?'50 Hz · 模拟':source==='CAN'?'— · 仅计数':f?.sampleRate?f.sampleRate+' Hz · 上报':'— · 未上报';
- $('rx-status').textContent=demo?(paused?'模拟暂停':'本机模拟'):live?'有效帧接收中':transport.port?'等待 / 数据超时':'离线';$('receive-rate').textContent=`接收 ${paused?0:Math.round(model.rate(now))} 帧/s${demo?' · 模拟':''}`;$('invalid-frames').textContent=model.invalid;
+ $('rx-status').textContent=demo?(paused?'模拟暂停':'本机模拟'):receiveStatus(now)[0];$('receive-rate').textContent=`接收 ${paused||!live?0:Math.round(model.rate(now))} 帧/s${demo?' · 模拟':''}`;$('invalid-frames').textContent=model.invalid;
  for(let i=0;i<4;i++){$('weight-'+i).textContent=fmt(f?.weight[i]);$('adc-'+i).textContent='ADC '+(f?.adc[i]??'—');$('bar-'+i).style.width=Math.min(100,Math.max(0,(f?.weight[i]??0)/100*100))+'%';}
  if(model.notice){$('connection-message').textContent=model.notice;model.notice='';}
  if(renderEvents!==model.revision){renderHistory();drawHeat();save();}
