@@ -1071,6 +1071,7 @@ const mini=i=>`<svg viewBox="-40 -40 80 80"><g transform="rotate(${[0,-90,180,90
 // Display offsets only. The receiver still needs each original hit number for deduplication.
 $('resetHits').onclick=()=>{
  for(const b of fleet.active)b.hitOffset={session:b.session,count:b.m.count};
+ review=null;mapKey='';
  render();
 };
 function displayedHits(b){
@@ -1102,12 +1103,16 @@ function point(e){
 }
 let mapKey='';
 function plate(b){
- const e=review||b.last,mode=$('view').value,glow=$('halo').checked;
+ const offset=b.hitOffset?.session===b.session?b.hitOffset.count:null;
+ const e=review||(offset!==null&&b.m.count<=offset?null:b.last),mode=$('view').value,glow=$('halo').checked;
  const key=[fleet.connection,review?.uid,b.id,b.sessionKey,fleet.rev,review?.session,review?.hit,mode,glow,Calibration.profile(b.uid)?.id].join('/');
  if(key===mapKey)return;mapKey=key;
  const p=Calibration.profile(review?.uid||b.uid);
  $('pins').innerHTML=G.sensors.map((s,i)=>`<g transform="translate(${s.x},${-s.y})" fill="${colors[i]}"><rect x="-4" y="-4" width="8" height="8" rx="1" fill="#142832" stroke="${colors[i]}" stroke-width=".35"/><circle r="1.2"/><text x="${s.x<0?6:-6}" y="1.1" text-anchor="${s.x<0?'start':'end'}" font-size="3.5">S${i+1}${p||sim?' / CH'+(p?.map[i]??i):''}</text></g>`).join('');
- const events=review||mode==='last'?[e]:(b.segment||[]),pts=(mode==='heat'?events:events.slice(-500)).map(point).filter(Boolean);
+ // Late details still belong in history, but only hits after reset belong on the live map.
+ const segment=b.segment||[];
+ const events=review||mode==='last'?[e]:offset===null?segment:segment.filter(hit=>hit.idx>offset);
+ const pts=(mode==='heat'?events:events.slice(-500)).map(point).filter(Boolean);
  const latest=point(e);let ink='';
  if(mode==='heat'&&!review){
   const bins=new Map();
