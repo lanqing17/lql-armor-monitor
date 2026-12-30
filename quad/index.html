@@ -24,7 +24,7 @@ dialog{border:1px solid #365268;border-radius:12px;width:min(610px,94%);backgrou
 <main class="wrap">
 <div id="link"><b id="mode"></b><span id="status"></span><div class="spacer"></div><span id="transport"></span></div>
 <div id="warn" hidden role="alert"></div>
-<div class="bar title"><h1 id="overview">四面总览</h1><span id="online"></span><div class="spacer"></div>
+<div class="bar title"><h1 id="overview">四面总览</h1><span id="online"></span><button id="resetHits">击打归零</button><div class="spacer"></div>
 <div id="demoTools" class="bar"><button id="auto">暂停自动击打</button><select id="strength" aria-label="模拟力度"><option value="48">轻击</option><option value="86" selected>中击</option><option value="145">重击</option></select><button id="strike">＋ 击打所选面</button><button id="pair">双面同时击打</button></div>
 </div>
 <section id="cards"></section>
@@ -1068,19 +1068,27 @@ function historyTable(){
 $('outline').setAttribute('d',G.outline);$('clip').setAttribute('d',G.outline);
 $('bodyDetails').innerHTML=G.details.map(d=>'<path d="'+d+'" fill="none" stroke="#527081" stroke-width=".32"/>').join('');
 const mini=i=>`<svg viewBox="-40 -40 80 80"><g transform="rotate(${[0,-90,180,90][i]})"><path d="M-20 -20L-26 -13V15L-19 22H19L26 15V-13L20 -20Z" fill="#223845" stroke="#57717f" stroke-width="1.5"/><path d="M-18 -26H18M-5 -32L0 -36L5 -32" stroke="#54e2cc" stroke-width="4" fill="none"/><path d="M-18 28H18M-32 -12V12M32 -12V12" stroke="#627c8c" stroke-width="3"/><circle r="8" fill="#0f1c27" stroke="#648391"/></g></svg>`;
+// Display offsets only. The receiver still needs each original hit number for deduplication.
+$('resetHits').onclick=()=>{
+ for(const b of fleet.active)b.hitOffset={session:b.session,count:b.m.count};
+ render();
+};
+function displayedHits(b){
+ return b.m.count-(b.hitOffset?.session===b.session?b.hitOffset.count:0);
+}
 function cards(now,summary){
  const single=fleet.active.length===1;
  if($('cards').childElementCount!==fleet.active.length+1){
   $('cards').className=single?'single':'';
   $('cards').innerHTML='<div class="card total"><span class="face">累计击打</span><strong id="total"></strong><small id="scope"></small></div>'+fleet.active.map(b=>`<button class="card" data-id="${b.id}"><div class="face">${b.face}<i>${single?'UART':'0'+b.id}</i><small id="live${b.id}"></small></div><strong id="n${b.id}"></strong><small id="t${b.id}"></small>${single?'':mini(b.id)}</button>`).join('');
  }
- put('total',summary.seen?summary.count:'—');
+ put('total',summary.seen?fleet.active.reduce((sum,b)=>sum+displayedHits(b),0):'—');
  put('scope',[summary.seen<summary.expected?'数据未齐':'',summary.offline?'含离线末值':''].filter(Boolean).join(' · ')||(single?'单板累计':'四板累计之和'));
  put('online',summary.online+' / '+summary.expected+(sim?' 模拟在线':' 在线'));
  for(const b of fleet.active){
   const i=b.id,el=$('cards').children[i+1],on=live(b,now),e=b.last;
   el.classList.toggle('active',selected===i);el.classList.toggle('hit',now<b.flash);
-  put('n'+i,b.hit==null?'—':b.m.count);
+  put('n'+i,b.hit==null?'—':displayedHits(b));
   put('live'+i,b.hit==null?'未接入':on?(sim?'● 模拟':'● 在线'):'○ 离线');$('live'+i).className=on?'ok':'';
   html('t'+i,e?(e.missing?'缺少明细':time(e.at).slice(0,8)+'　<em>P '+fmt(e.power)+'</em>'):'等待击打');
  }
